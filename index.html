@@ -2124,7 +2124,7 @@ function colsBody() {
       : `<div class="inp" style="padding:0 12px;gap:8px;align-items:center"><input id="c-${c}" placeholder="What this column contains" value="${esc(d.cols[c] || '')}" style="border:0;outline:0;flex:1;font:inherit;height:38px;min-width:0">${d.drafted && d.cols[c] === AIDR[c] ? `<span style="display:inline-flex;gap:4px;align-items:center;flex:none;font-size:12px;line-height:16px;color:#9261B7;white-space:nowrap">${AIP(16)}Suggested</span>` : ''}</div>`;
     return `<div style="display:grid;grid-template-columns:200px 120px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #EBEEF1"><span style="font-size:14px;font-weight:700">${c}</span><span style="font-size:14px;color:#334551">${ty}</span>${cell}</div>`;
   }).join('');
-  return `${dbx}${banner}
+  return `${banner}
     <div style="margin-top:16px"><div style="display:grid;grid-template-columns:200px 120px 1fr;gap:16px;padding:12px 0;font-size:12px;line-height:16px;color:#334551;font-weight:700"><span>Column</span><span>Type</span><span>Business description</span></div>${rows}</div>${errL(d.err.cols)}`;
 }
 const colsDone = () => S.d3.freq && COLS.every(c => c[2] || (S.d3.cols[c[0]] || '').trim());
