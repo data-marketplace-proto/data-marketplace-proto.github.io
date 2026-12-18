@@ -1970,12 +1970,7 @@ function modal() {
       <div class="fl">${lbl('Message', 'What they receive by email and in Teams.')}<textarea class="inp ta chg11${S.modal.merr ? ' err' : ''}" id="f-msg" style="min-height:208px">${S.modal.msg !== undefined ? esc(S.modal.msg) : `Hi ${esc(hi)},\n\n${capF(({ bc: `could you describe the use case ${esc(S.d1.name || 'my data product')} serves: the business need and the decision it helps make?`, bv: `what does ${esc(S.d1.name || 'my data product')} bring to the people who use it: the gain, the time saved, the decision made easier?`, cons: `which roles or teams will use ${esc(S.d1.name || 'my data product')}?`, doc: `could you send me the link to the documentation of ${esc(S.d1.name || 'my data product')}, a Confluence or SharePoint page that explains the data?`, loc: `should ${esc(S.d1.name || 'my data product')} be filed under our entity, or Group-wide?`, tables: `I am creating the data product ${esc(S.d1.name || 'my data product')}: ${esc(S.d1.desc || '')} Could you add the datasets that hold this data? You know them better than I do.`, access: `could you choose how people will read the datasets of ${esc(S.d1.name || 'my data product')}: API, Direct access, Report, SQL, MCP or UI?`, cols: 'could you add the column descriptions and the update frequency of weekly_feedstock_recipe?', method: 'which access method fits these tables: API, Direct access, Report, SQL, MCP or UI?', desc: 'could you add the description and the confidentiality level of feedstock_lab_analysis, and say whether it holds personally identifiable information (PII)?', own: `the dataset ${tn} has no Data Owner yet. I would like to use it in my data product ${esc(S.d1.name || '')}. Could you name its Data Owner?`, grp: `could you answer the ${((GROUPS[m.g] || [''])[0]).toLowerCase()} checks for ${esc(S.d1.name || 'my data product')}? You know these datasets better than I do.`, tbl: `I can't find the dataset « ${esc(m.q || '')} » in Collibra. Is it connected, and under which name? If not, could you ask for a connector to bring it?` })[m.v] || `could you fill this in for ${esc(S.d1.name || 'my data product')}?`)}\n\nThanks,\n${ME.replace(' (you)', '')}`}</textarea>${errL(S.modal.merr)}</div></div>
       <div class="df">${btn('Cancel', 'closeModal', 'gry')}${btn('Send' + (m.who ? ' to ' + esc(m.who) : ''), 'sendAsk', '', false, m.v)}</div></div>`;
   }
-  if (m.k === 'cols') {
-    const tc = S.d1.tc;
-    return `<div class="scrim2" data-a="closeModal"></div><div class="spanel"><div class="ph"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="t">Edit metadata · weekly_feedstock_recipe</span><span class="s">Data table · Databricks › biomethane_prod · you are its Data Owner</span></div><span data-a="closeModal" style="cursor:pointer;padding:4px">${svg(I.CLOSE, 22, 22)}</span></div>
-      <div style="padding:24px;display:flex;flex-direction:column;gap:24px;flex:1;overflow:auto"><div class="im warn" style="align-items:center">${ms('table', 20, '#BC5921')}<span><b>You are editing the dataset itself.</b> Your changes apply to every data product that uses it. Only the 2 missing metadata are shown.</span></div>${colsEditor()}</div>
-      <div class="pf"><span class="sm" style="display:flex;gap:8px;align-items:center">Not your area?<span class="lk" data-a="askFromCols">${ms('send', 16, '#007ACD')}Ask ${tc ? esc(tc) : 'someone'} instead</span></span>${btn('Cancel', 'closeModal', 'gry')}<span class="chg11" style="display:flex">${btn('Save and send to ' + esc(tc || 'your data engineer'), 'saveCols')}</span></div></div>`;
-  }
+  if (m.k === 'cols') return uePanel();
   if (m.k === 'share') {
     const row = (p, sub, right) => `<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EBEEF1">${av(p, 32)}<span style="flex:1;font-size:14px"><b>${esc(p)}</b> <span style="color:#334551">· ${esc(sub)}</span></span>${right}</div>`;
     const perm = (id, v) => `<select class="inp" id="${id}" style="width:140px;height:40px">${['Can view', 'Can edit'].map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
@@ -2000,6 +1995,97 @@ function scenHTML() {
   return `<div class="scen">${S.menu ? `<div class="scm">${SCEN.map(([k, t]) => `<div class="sci${k === S.scen ? ' on' : ''}" data-a="setScen" data-v="${k}">${k === S.scen ? ms('check', 16, '#fff') : '<span style="width:16px;display:inline-block"></span>'}${t}</div>`).join('')}<div class="sci" data-a="setScen" data-v="${S.scen}" style="border-top:1px solid #334551">${ms('restart_alt', 16, '#fff')}Restart</div></div>` : ''}
     <span class="scb" data-a="menu">${ms('science', 16, '#fff')}Scenario: ${cur}</span></div>`;
 }
+/* 18/12 : le panneau « Complete » d'un dataset reprend l'édition unitaire du Figma (bandeau de maturité, Start here, catégories, Edit en ligne) */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.ue{display:flex;flex-direction:column;flex:1;min-height:0}
+.ue-b{padding:32px;display:flex;flex-direction:column;gap:24px;flex:1;overflow:auto}
+.ue-ban{background:#F2F6FA;padding:24px;display:flex;flex-direction:column;gap:16px}
+.ue-ban .t{font-size:16px;line-height:24px;font-weight:700;color:#171D21}
+.ue-ban .s{font-size:14px;line-height:20px;color:#334551}
+.ue-bar{height:4px;background:#CCD4DA}.ue-bar i{display:block;height:4px;background:#008836}.ue-cat.next{border-color:#BFD4F5}.ue-cat.next .ue-ch{background:#E9F0FB}.ue-g{display:flex;gap:4px}.ue-g i{flex:1;height:4px;background:#CCD4DA}.ue-g i.on{background:#007ACD}
+.ue-cnt{font-size:14px;line-height:20px;color:#334551;white-space:nowrap}.ue-cnt b{font-size:24px;line-height:28px;color:#171D21;font-weight:700}.ue-cnt em{font-size:14px}.ue-cnt em{font-style:normal;font-weight:700;color:#171D21}
+.ue-tabs{display:flex;gap:24px;border-bottom:1px solid #CCD4DA}
+.ue-tab{font-size:14px;line-height:20px;padding:8px 0 12px;color:#334551;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ue-tab.on{color:#171D21;border-bottom-color:#007ACD}.ue-tab.off{color:#9EADB8;cursor:default}
+.ue-srch{display:flex;flex:none;align-items:center;gap:8px;width:320px;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid #60798B;font-size:14px;color:#60798B}
+.ue-cat{border:1px solid #CCD4DA}
+.ue-ch{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;background:#F6F8F9;font-size:14px;font-weight:700;color:#171D21}
+.ue-cat.start{border-color:#F5B98F}.ue-cat.start .ue-ch{background:#FDE4D0}
+.ue-ch .r{margin-left:auto;font-weight:400;color:#60798B}
+.ue-row{display:flex;gap:24px;padding:16px;border-top:1px solid #EBEEF1;align-items:flex-start}
+.ue-l{width:368px;flex:none;display:flex;flex-direction:column;gap:4px}
+.ue-n{font-size:14px;line-height:20px;font-weight:700;color:#171D21}.ue-n span{font-weight:400;font-size:12px;color:#60798B;margin-left:8px}
+.ue-d{font-size:12px;line-height:16px;color:#60798B}
+.ue-v{flex:1;min-width:0;font-size:14px;line-height:20px;color:#171D21;display:flex;gap:8px;align-items:flex-start}
+.ue-v.miss{color:#BC5921}.ue-v.emp{color:#60798B}
+.ue-dot{width:8px;height:8px;border-radius:50%;background:#008836;flex:none;margin-top:6px}
+.ue-e{display:flex;gap:4px;align-items:center;font-size:14px;line-height:20px;color:#007BC5;cursor:pointer;flex:none}
+.ue-card{padding:16px;border-top:1px solid #EBEEF1;display:flex;flex-direction:column;gap:16px}
+.ue-tg{display:inline-flex;height:20px;align-items:center;padding:2px 4px;box-sizing:border-box;background:#E9F0FB;font-size:12px;line-height:16px;color:#171D21}
+.ue-f{display:flex;align-items:center;gap:16px;padding:16px 32px;border-top:1px solid #CCD4DA;background:#fff}
+</style>`);
+function uePanel() {
+  const d = S.d3, e = S.ue, tc = S.d1.tc, md = e.ds, ok = e.ok, val = e.val;
+  /* deux entrées : le crayon de My data (un dataset, Sandbox ou Registered) et « Complete » du builder (weekly_feedstock_recipe, Registered) */
+  const name = md ? md.name : 'weekly_feedstock_recipe';
+  const reqMiss = md && md.st === 'Sandbox' ? (md.desc ? ['dom'] : ['desc', 'dom']) : [];
+  const recos = reqMiss.length ? [] : md ? ['stew'] : ['freq', 'cols', 'stew'];
+  const nCh = Object.values(ok).filter(Boolean).length;
+  const nFilled = 6 - reqMiss.filter(k => !ok[k]).length, left = 6 - nFilled;
+  const pencil = ms('edit', 16, '#007ACD'), dot = v => `<span class="ue-dot"></span><span>${v}</span>`;
+  const DEF = { stew: 'Ensures metadata quality and validates business definitions day to day.', desc: 'Plain-language explanation of what this dataset contains and what business question it answers.', dom: 'Top-level data domain from the ENGIE Data Map.', freq: 'How often the dataset is updated in the platform.', cols: 'The business meaning of each column, in words a business reader understands.' };
+  const NAME = { stew: 'Data Steward', desc: 'Description', dom: 'Data Domain', freq: 'Frequency', cols: 'Column Descriptions' };
+  const TAG = k => ['desc', 'dom'].includes(k) ? 'Required' : k === 'stew' ? '' : md ? '' : 'Asked by your data product';
+  const nDesc = COLS.filter(c => c[2] || (d.cols[c[0]] || '').trim()).length;
+  const cur = { desc: md ? md.desc : 'Weekly share of each feedstock in the mix of each methanizer.', dom: md ? 'Gas Sourcing &amp; Dispatch' : 'Gas Sourcing &amp; Dispatch' };
+  const row = (k, n, req, def, v, cls = '') => `<div class="ue-row"><div class="ue-l"><span class="ue-n">${n}${req ? `<span>${req}</span>` : ''}</span><span class="ue-d">${def}</span></div><div class="ue-v ${cls}">${v}</div><span class="ue-e"${k ? ` data-a="ueOpen" data-v="${k}"` : ''}>${pencil}Edit</span></div>`;
+  const cardHead = k => `<div style="display:flex;align-items:flex-start;gap:16px"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="ue-n">${NAME[k]}<span>${TAG(k)}</span></span><span class="ue-d">${DEF[k]}</span></div><span data-a="ueClose" style="cursor:pointer;display:flex" title="Cancel">${ms('close', 20, '#171D21')}</span></div>`;
+  const doneBtn = k => `<div style="display:flex;justify-content:flex-end">${btn('Done', 'ueDone', '', false, k)}</div>`;
+  const editable = k => {
+    if (e.open === k) {
+      let f = '';
+      if (k === 'freq') f = `<select id="f-freq" class="inp" style="width:300px;height:40px">${['', 'Daily', 'Weekly', 'Monthly', 'Real-time'].map(o => `<option value="${o}"${d.freq === o ? ' selected' : ''}>${o || 'Choose a frequency'}</option>`).join('')}</select>${errL(d.err.freq)}`;
+      if (k === 'cols') f = colsBody();
+      if (k === 'desc') f = `<textarea id="f-uedesc" class="inp" style="min-height:96px;padding:12px 16px;resize:vertical" placeholder="What this dataset contains, for someone outside your team">${esc(val.desc || '')}</textarea>${errL(e.err)}`;
+      if (k === 'stew') f = `<input id="f-uestew" class="inp" style="width:400px;height:40px;padding:0 16px" placeholder="Name of the data steward" value="${esc(val.stew || '')}">${errL(e.err)}`;
+      if (k === 'dom') f = `<select id="f-uedom" class="inp" style="width:400px;height:40px">${[''].concat(DOMS.map(x => x[0])).map(o => `<option value="${esc(o)}"${val.dom === o ? ' selected' : ''}>${o ? esc(o) : 'Choose a Data Domain'}</option>`).join('')}</select>${errL(e.err)}`;
+      return `<div class="ue-card">${cardHead(k)}${f}${doneBtn(k)}</div>`;
+    }
+    const miss = k === 'cols' ? `${COLS.length - nDesc} of ${COLS.length} columns not described` : k === 'stew' ? 'Empty' : 'Missing';
+    const v = ok[k] ? dot(k === 'freq' ? esc(d.freq) : k === 'cols' ? `All ${COLS.length} columns described` : esc(val[k])) : miss;
+    return row(k, NAME[k], TAG(k), DEF[k], v, ok[k] ? '' : reqMiss.includes(k) ? 'miss' : 'emp');
+  };
+  const cat = (ic, t, rows, cls = '', right = '') => rows ? `<div class="ue-cat ${cls}"><div class="ue-ch">${ic}${t}${right ? `<span class="r">${right}</span>` : ''}</div>${rows}</div>` : '';
+  const R = 'Required', inStart = k => reqMiss.includes(k);
+  const fixed = (k, n, v) => inStart(k) ? '' : row('', n, R, DEF[k], v);
+  const tab = e.tab;
+  const show = (isReq, k) => tab === 'all' || (tab === 'req' && isReq) || (tab === 'changed' && k && ok[k]);
+  const pick = (...rs) => rs.filter(r => r && show(r[0], r[1])).map(r => r[2]).join('');
+  const ident = pick([true, 'desc', inStart('desc') && tab !== 'req' ? '' : (reqMiss.includes('desc') ? editable('desc') : row('', 'Description', R, DEF.desc, cur.desc))], [false, '', row('', 'Tags', '', 'Keywords that help people find this dataset in the Marketplace.', '<span style="display:flex;gap:8px;flex-wrap:wrap"><span class="ue-tg">#Biomethane</span><span class="ue-tg">#Feedstock</span></span>')], [false, '', row('', 'Sample Data Authorization', '', 'Whether a sample of the data can be shown to consumers.', 'Yes')]);
+  const classif = pick([true, 'dom', inStart('dom') && tab !== 'req' ? '' : (reqMiss.includes('dom') ? editable('dom') : row('', 'Data Domain', R, DEF.dom, cur.dom))], [false, '', row('', 'Business Term(s)', '', 'Collibra glossary terms that define the key concepts of this dataset.', 'Feedstock, Biomethane')], [false, '', row('', 'Geographic Scope', '', 'Countries, regions or zones covered by the data.', 'France')]);
+  const owner = pick([true, '', row('', 'Data Owner', R, 'Accountable for the data: defines access policies and approves usage.', esc(ME))], recos.includes('stew') ? null : [false, '', row('', 'Data Steward', '', 'Ensures metadata quality and validates business definitions day to day.', 'Empty', 'emp')], [false, '', row('', 'Data Custodian', '', 'Monitors the technical environment of the dataset.', esc(tc || 'Empty'), tc ? '' : 'emp')]);
+  const lineage = pick([true, '', row('', 'Source systems', R, 'Systems that produce the raw data feeding this dataset.', 'Databricks · biomethane_prod')]);
+  const life = pick([false, '', row('', 'Lifecycle Status', '', 'Current operational status of the dataset in its lifecycle.', 'Run')], !md && !recos.includes('freq') ? [false, 'freq', row('', 'Frequency', '', DEF.freq, esc(d.freq || 'Weekly'))] : null);
+  const gov = pick([true, '', row('', 'Confidentiality Level', R, 'ENGIE classification that sets access and sharing restrictions.', 'C2 - Internal')], [true, '', row('', 'Personally Identifiable Information (PII)', R, 'Whether this dataset contains personal data. Triggers GDPR obligations.', 'No')]);
+  const schema = !md && !recos.includes('cols') ? pick([false, 'cols', row('', 'Column Descriptions', '', DEF.cols, `All ${COLS.length} columns described`)]) : '';
+  const next = tab === 'all' && recos.length ? cat(ms('lightbulb', 20, '#007ACD'), 'Recommended next', recos.map(editable).join(''), 'next', 'Not required: they make it easier to find and trust') : (tab === 'changed' ? recos.filter(k => ok[k]).map(editable).join('') : '');
+  const start = tab === 'all' && reqMiss.length ? cat(ms('flag', 20, '#BC5921'), 'Start here', reqMiss.map(editable).join(''), 'start', 'Required to reach Registered') : '';
+  let body = start + next + cat(ms('sell', 20, '#171D21'), 'Identification', ident) + cat(ms('work', 20, '#171D21'), 'Classification', classif) + cat(ms('person', 20, '#171D21'), 'Ownership', owner) + cat(ms('account_tree', 20, '#171D21'), 'Data Lineage', lineage) + cat(ms('autorenew', 20, '#171D21'), 'Lifecycle', life) + cat(ms('shield', 20, '#171D21'), 'Governance &amp; Compliance', gov) + cat(ms('view_column', 20, '#171D21'), 'Schema', schema)
+    + (tab === 'all' ? `<div class="ue-cat"><div class="ue-ch">${ms('settings', 20, '#171D21')}Technical metadata<span class="r">Filled in automatically</span>${ms('expand_more', 20, '#171D21')}</div></div>` : '');
+  if (tab === 'changed' && !nCh) body = `<div style="font-size:14px;color:#60798B">No changes yet.</div>`;
+  const reg = left === 0, nReco = recos.filter(k => !ok[k]).length;
+  const TOT = md ? 13 : 15, filled = TOT - recos.filter(k => !ok[k]).length - (tc || md ? 0 : 1);
+  const banT = reg ? (md && md.st === 'Sandbox' ? 'This dataset will be Registered' : 'This dataset is Registered') : 'This dataset is in Sandbox';
+  const banS = !reg ? `Fill ${left} required field${left > 1 ? 's' : ''} to get it Registered and visible in the catalog` : md && md.st === 'Sandbox' ? 'Publish your changes: it becomes visible in the catalog.' : recos.length ? (nReco ? `It is visible in the catalog. ${nReco} more metadata ${nReco > 1 ? 'are' : 'is'} recommended for your data product. ` : 'It is visible in the catalog, with everything recommended for your data product.') : 'It is visible in the catalog.';
+  const banReg = `<div class="ue-ban"><div style="display:flex;gap:24px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="t" style="display:flex;gap:8px;align-items:center"><span class="ue-dot" style="margin:0"></span>${md && md.st === 'Sandbox' ? 'This dataset will be Registered' : 'This dataset is Registered'}</span><span class="s">${md && md.st === 'Sandbox' ? 'Publish your changes: it becomes visible in the catalog.' : nReco ? `Visible in the catalog. The more metadata you fill in, the easier it is to find and trust.` : 'Visible in the catalog, with all its metadata filled in.'}</span></div><span class="ue-cnt"><b>${filled}</b> <em>of ${TOT}</em> metadata filled</span></div><div class="ue-bar"><i style="width:${Math.round(filled / TOT * 100)}%"></i></div></div>`;
+  const ban = reg && !(md && md.st === 'Sandbox' && false) ? banReg : `<div class="ue-ban"><div style="display:flex;gap:24px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="t">${banT}</span><span class="s">${banS}</span></div><span class="ue-cnt"><b>${nFilled}</b> <em>of 6</em> required fields</span></div><div class="ue-g">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < nFilled ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  const tabs = `<div class="ue-tabs"><span class="ue-tab${tab === 'all' ? ' on' : ''}" data-a="ueTab" data-v="all">All metadata</span><span class="ue-tab${tab === 'req' ? ' on' : ''}" data-a="ueTab" data-v="req">Required (6)</span><span class="ue-tab${tab === 'changed' ? ' on' : ''}${nCh ? '' : ' off'}"${nCh ? ' data-a="ueTab" data-v="changed"' : ''}>Changed (${nCh})</span></div>`;
+  const ask = md ? '' : `<span class="lk" data-a="askFromCols" style="font-size:14px">${ms('send', 16, '#007ACD')}Ask ${tc ? esc(first(tc)) : 'someone'} instead</span>`;
+  return `<div class="scrim2" data-a="closeModal"></div><div class="spanel"><div class="ph"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="t">Edit metadata</span><span class="s">${esc(name)}</span></div><span data-a="closeModal" style="cursor:pointer;padding:4px">${svg(I.CLOSE, 22, 22)}</span></div>
+    <div class="ue"><div class="ue-b">${ban}${tabs}<div class="ue-srch">${svg(I.SEARCH, 18, 24)}Search a metadata</div>${body}</div>
+    <div class="ue-f"><span style="font-size:14px;line-height:20px;color:#171D21;flex:1">${nCh ? `${nCh} metadata to change` : 'No changes yet'}</span>${ask}${btn('Publish changes', 'uePublish', '', !nCh)}</div></div></div>`;
+}
+
 /* ---------- Column Descriptions + Frequency (DPO ou contact technique) ---------- */
 function colsEditor() {
   const d = S.d3;
@@ -2013,8 +2099,21 @@ function colsEditor() {
     return `<div style="display:grid;grid-template-columns:200px 120px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #EBEEF1"><span style="font-size:14px;font-weight:700">${c}</span><span style="font-size:14px;color:#334551">${ty}</span>${cell}</div>`;
   }).join('');
   const freq = `<div class="fl">${lbl('Frequency', 'How often the dataset is updated in the platform.')}<select id="f-freq" class="inp" style="width:300px;height:40px">${['', 'Daily', 'Weekly', 'Monthly', 'Real-time'].map(o => `<option value="${o}"${d.freq === o ? ' selected' : ''}>${o || 'Choose a frequency'}</option>`).join('')}</select>${errL(d.err.freq)}</div>`;
-  return freq + `<div style="display:flex;flex-direction:column">${lbl('Column Descriptions', 'The business meaning of each column, in words a business reader understands.')}${dbx}${banner}
-    <div style="margin-top:16px"><div style="display:grid;grid-template-columns:200px 120px 1fr;gap:16px;padding:12px 0;font-size:12px;line-height:16px;color:#334551;font-weight:700"><span>Column</span><span>Type</span><span>Business description</span></div>${rows}</div>${errL(d.err.cols)}</div>`;
+  return freq + `<div style="display:flex;flex-direction:column">${lbl('Column Descriptions', 'The business meaning of each column, in words a business reader understands.')}${colsBody()}</div>`;
+}
+function colsBody() {
+  const d = S.d3;
+  const banner = d.drafted
+    ? `<div class="im info" style="align-items:center;margin-top:24px">${AIP(20)}<span style="flex:1">5 descriptions drafted from the column names and content. Check each one before you send.</span><span class="lk" data-a="undoDraft">Undo</span></div>`
+    : `<div class="im info" style="align-items:center;margin-top:24px">${AIP(20)}<span style="flex:1">${COLS.filter(c => !c[2] && !(d.cols[c[0]] || '').trim()).length} columns have no description yet.</span><span class="btn sec" data-a="draftAI">Draft them with AI</span></div>`;
+  const dbx = `<div class="chg11" style="display:flex;gap:8px;margin-top:12px;padding:12px 16px;background:#F6F8F9;font-size:14px;line-height:20px;color:#334551">${ms('info', 20, '#007ACD', 'fill')}<span>Column descriptions live in Databricks: the marketplace reads them from there. Write them here, ${esc(S.d1.tc || 'your data engineer')} adds them in Databricks and they come back automatically.</span></div>`;
+  const rows = COLS.map(([c, ty, desc]) => {
+    const cell = desc ? `<span style="font-size:14px;line-height:20px">${desc}</span>`
+      : `<div class="inp" style="padding:0 12px;gap:8px;align-items:center"><input id="c-${c}" placeholder="What this column contains" value="${esc(d.cols[c] || '')}" style="border:0;outline:0;flex:1;font:inherit;height:38px;min-width:0">${d.drafted && d.cols[c] === AIDR[c] ? `<span class="aitag">${AIW()}Suggested</span>` : ''}</div>`;
+    return `<div style="display:grid;grid-template-columns:200px 120px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #EBEEF1"><span style="font-size:14px;font-weight:700">${c}</span><span style="font-size:14px;color:#334551">${ty}</span>${cell}</div>`;
+  }).join('');
+  return `${dbx}${banner}
+    <div style="margin-top:16px"><div style="display:grid;grid-template-columns:200px 120px 1fr;gap:16px;padding:12px 0;font-size:12px;line-height:16px;color:#334551;font-weight:700"><span>Column</span><span>Type</span><span>Business description</span></div>${rows}</div>${errL(d.err.cols)}`;
 }
 const colsDone = () => S.d3.freq && COLS.every(c => c[2] || (S.d3.cols[c[0]] || '').trim());
 function checkCols(who) {
@@ -2393,7 +2492,7 @@ const A = {
   msg3T() { S.d3.msgEd = true; render(); },
   goCat() { S.v = 'home'; S.modal = null; render(); window.scrollTo(0, 0); },
   mdEdit() { const M = S.md; bulkOpen(Object.keys(M.sel).filter(k => M.sel[k])); },
-  mdEditOne(k) { bulkOpen([k]); },
+  mdEditOne(k) { const ds = mdTables().find(d => String(d.id) === String(k)); if (!ds) return bulkOpen([k]); S.modal = { k: 'cols' }; S.ue = { open: null, tab: 'all', ok: {}, val: {}, ds }; render(); },
   mdMat() { const M = S.md; M.open = !M.open; render(); },
   mdMatPick(v) { const M = S.md; M.mat = v; M.open = false; render(); },
   mdSel(k) { const M = S.md; M.sel = Object.assign({}, M.sel, { [k]: !M.sel[k] }); render(); },
@@ -2457,7 +2556,21 @@ const A = {
   remindCols() { const w = S.d3.colsWho || S.d3.helper; remSet('cols'); render(); toast(`Reminder sent to ${w} by email and in Teams. You'll be told when ${first(w)} answers.`); },
   remindOwn(i) { remSet('own' + i); render(); toast(`Reminder sent to ${DDO()} by email and in Teams. You'll be told when ${first(DDO())} answers.`); },
   remindDesc() { remSet('desc'); render(); toast(`Reminder sent to Marc Dubois by email and in Teams. You'll be told when Marc answers.`); if (S.scen === 'conf') later_('desc', 9000, descAnswered); },
-  colsDlg() { S.modal = { k: 'cols' }; render(); },
+  colsDlg() { S.modal = { k: 'cols' }; S.ue = { open: null, tab: 'all', ok: {}, val: {}, ds: null }; S.d3.err = {}; render(); },
+  ueGoReco(first) { const b = document.querySelector('.ue-b'), r = document.querySelector('.ue-e[data-v="freq"]') || document.querySelector('.ue-e[data-v="cols"]'); if (!b || !r) return; const row = r.closest('.ue-row') || r; b.scrollTo({ top: b.scrollTop + row.getBoundingClientRect().top - b.getBoundingClientRect().top - 120, behavior: 'smooth' }); },
+  ueOpen(k) { S.ue.open = k; S.ue.tab = 'all'; S.d3.err = {}; render(); },
+  ueClose() { S.ue.open = null; S.d3.err = {}; render(); },
+  uePublish() { const e = S.ue, ks = Object.keys(e.ok).filter(k => e.ok[k]);
+    if (e.ds) { const d = e.ds, reg = d.st === 'Sandbox' && (d.desc ? ['dom'] : ['desc', 'dom']).every(k => e.ok[k]); S.modal = null; toast(reg ? `${d.name} published. It is now Registered and visible in the catalog.` : `${d.name}: changes published.`); return; }
+    if (e.ok.freq && e.ok.cols) return A.saveCols(); S.modal = null; flash(['ds']); toast(`weekly_feedstock_recipe updated: ${['freq', 'cols', 'stew'].filter(k => e.ok[k]).map(k => ({ freq: 'Frequency', cols: 'Column Descriptions', stew: 'Data Steward' })[k]).join(', ')}.`); },
+  ueTab(t) { S.ue.tab = t; S.ue.open = null; render(); },
+  ueDone(k) { const d = S.d3, e = S.ue; d.err = {}; e.err = '';
+    if (k === 'freq' && !d.freq) { d.err.freq = 'Choose how often the dataset is updated.'; return render(); }
+    if (k === 'cols' && !COLS.every(c => c[2] || (d.cols[c[0]] || '').trim())) { d.err.cols = 'Describe every column.'; return render(); }
+    if (k === 'desc' && !(e.val.desc || '').trim()) { e.err = 'Write a description.'; return render(); }
+    if (k === 'dom' && !e.val.dom) { e.err = 'Choose a Data Domain.'; return render(); }
+    if (k === 'stew' && !(e.val.stew || '').trim()) { e.err = 'Write a name.'; return render(); }
+    e.ok[k] = true; e.open = null; render(); },
   saveCols() { if (!checkCols(ME)) return render(); S.modal = null; S.d3.asked.cols = false; clearTimeout(T.cols); flash(['ds']); toast('weekly_feedstock_recipe updated: Column Descriptions and Frequency.'); },
   draftAI() { const d = S.d3; COLS.forEach(c => { if (!c[2] && !(d.cols[c[0]] || '').trim()) d.cols[c[0]] = AIDR[c[0]]; }); d.drafted = true; d.err = {}; render(); },
   undoDraft() { const d = S.d3; COLS.forEach(c => { if (d.cols[c[0]] === AIDR[c[0]]) d.cols[c[0]] = ''; }); d.drafted = false; render(); },
@@ -2612,6 +2725,8 @@ app.addEventListener('input', e => {
   if (/^f-pd-/.test(id)) { (S.d2.pd = S.d2.pd || {})[e.target.dataset.p] = e.target.value; return; }
   if (/^f-pi-/.test(id)) { (S.d2.pi = S.d2.pi || {})[e.target.dataset.p] = e.target.value; return; }
   if (/^f-ai-\d+$/.test(id)) { const i = id.slice(5), b = S.d2; b.ovr[i] = { m: (b.ovr[i] || {}).m || b.method, ins: e.target.value }; return; }
+  if (id === 'f-uedesc') { S.ue.val.desc = e.target.value; return; }
+  if (id === 'f-uestew') { S.ue.val.stew = e.target.value; return; }
   if (/^c-/.test(id)) { S.d3.cols[id.slice(2)] = e.target.value; return; }
   if (/^f-l\d+$/.test(id)) { const n = id.slice(3); const v = e.target.value; if (v.trim()) S.d3.ans[n] = { v, by: S.v === 'tl' ? S.d3.helper : ME }; else delete S.d3.ans[n]; S.d3.wait[n] = false; return; }
   if (id === 'f-name') { const sm = document.getElementById('simmsg'); if (sm && !S.d1.simClosed) sm.style.display = e.target.value.trim().length >= 3 ? 'flex' : 'none'; }
@@ -2627,6 +2742,7 @@ app.addEventListener('change', e => {
   if (e.target.id === 'f-delook') { S.d2.deLook = e.target.value; if (S.d2.deMsg == null || S.d2.lookErr) { if (e.target.value.trim()) S.d2.lookErr = null; render(); } return; }
   if (/^f-gw-/.test(e.target.id)) { const b = S.d2, p = e.target.dataset.p, v = e.target.value.trim(); b.gw = Object.assign({}, b.gw, { [p]: v }); if (v) b.gwEd = Object.assign({}, b.gwEd, { [p]: false }); render(); return; }
   if (/^f-mv-\d+$/.test(e.target.id)) { const i = +e.target.id.slice(5), b = S.d2, v = e.target.value; b.og = (b.og || 0) + 1; b.pmap[i] = v === '__new' ? 'Own ' + b.og : v === TABLES[i].loc[0] ? 'base' : v; render(); return; }
+  if (e.target.id === 'f-uedom') { S.ue.val.dom = e.target.value; return; }
   if (e.target.id === 'f-freq') { S.d3.freq = e.target.value; S.d3.err = {}; render(); return; }
   if (/^f-m-method(\d|o\d+)?$/.test(e.target.id)) { S.d2[e.target.id.slice(4)] = e.target.value; render(); return; }
   if (/^f-mv-\d+$/.test(e.target.id)) { S.d2.pmap[e.target.id.slice(5)] = e.target.value; render(); return; }
