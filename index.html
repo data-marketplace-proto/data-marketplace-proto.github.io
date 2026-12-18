@@ -1297,7 +1297,7 @@ function aRow(i) {
   if (st === 'todo') act = t.miss === 'cols' ? (t.own === ME ? L(ms('edit', 16, '#007ACD') + 'Complete', 'colsDlg') : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(S.d1.tc || 'someone'), 'ask', 'cols')) : t.miss === 'owner' ? L(ms('send', 16, '#007ACD') + 'Ask ' + DDO() + '', 'askOwn', i) : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(t.own), 'ask', 'desc');
   else if (st === 'wait') act = t.miss === 'cols' ? (remT('cols') ? remL('cols') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindCols')) : t.miss === 'desc' ? (remT('desc') ? remL('desc') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindDesc')) : (remT('own' + i) ? remL('own' + i) : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindOwn', i));
   const own = t.own ? (t.own === ME ? 'you' : esc(t.own)) : 'none yet';
-  const meta = reco && st === 'todo' ? `<span class="am"><span class="mi">${ms('database', 16, K)}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">Recommended: ${m.what}</span></span>`
+  const meta = reco && st === 'todo' ? `<span class="am" style="color:#007ACD">Recommended: ${m.what}</span>`
     : reco ? `<span class="am">Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · recommended: ${m.what}</span>`
     : st === 'todo' ? `<span class="am" style="color:${O}">Missing: ${m.what}</span>`
     : st === 'wait' ? `<span class="am">Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · missing: ${m.what}</span>`
