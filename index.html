@@ -1288,7 +1288,7 @@ function aRow(i) {
   const askedTo = !miss ? '' : t.miss === 'cols' ? ((d3.asked.cols || (d3.sent && d3.sentSel.cols)) ? (d3.colsWho || d3.helper) : '') : t.miss === 'owner' ? ((d3.askedOwn || {})[i] ? DDO() : '') : (d3.asked.desc ? t.own : '');
   const reco = miss && t.miss === 'cols';
   const st = !miss ? 'ok' : askedTo ? 'wait' : 'todo';
-  const ic = reco && st === 'todo' ? ms('info', 20, '#007ACD', 'fill') : st === 'ok' ? ms('check_circle', 20, G, 'fill') : st === 'todo' ? ms('error', 20, O, 'fill') : ms('schedule', 20, K);
+  const ic = st === 'ok' || (reco && st === 'todo') ? ms('check_circle', 20, G, 'fill') : st === 'todo' ? ms('error', 20, O, 'fill') : ms('schedule', 20, K);
   const L = (txt, a, v = '') => `<span class="lk" style="font-size:14px;line-height:20px;gap:4px;white-space:nowrap" data-a="${a}" data-v="${esc(v)}">${txt}</span>`;
   let act = '';
   /* comme la liste My data en prod : édition et retrait en boutons ronds en bout de ligne ; une demande à quelqu'un garde son libellé */
@@ -1297,12 +1297,14 @@ function aRow(i) {
   if (st === 'todo') act = t.miss === 'cols' ? (t.own === ME ? L(ms('edit', 16, '#007ACD') + 'Complete', 'colsDlg') : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(S.d1.tc || 'someone'), 'ask', 'cols')) : t.miss === 'owner' ? L(ms('send', 16, '#007ACD') + 'Ask ' + DDO() + '', 'askOwn', i) : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(t.own), 'ask', 'desc');
   else if (st === 'wait') act = t.miss === 'cols' ? (remT('cols') ? remL('cols') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindCols')) : t.miss === 'desc' ? (remT('desc') ? remL('desc') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindDesc')) : (remT('own' + i) ? remL('own' + i) : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindOwn', i));
   const own = t.own ? (t.own === ME ? 'you' : esc(t.own)) : 'none yet';
-  const meta = reco && st === 'todo' ? `<span class="am" style="color:#007ACD">Recommended: ${m.what}</span>`
-    : reco ? `<span class="am">Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · recommended: ${m.what}</span>`
-    : st === 'todo' ? `<span class="am" style="color:${O}">Missing: ${m.what}</span>`
-    : st === 'wait' ? `<span class="am">Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · missing: ${m.what}</span>`
-    : `<span class="am"><span class="mi">${ms('database', 16, K)}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">Data Owner <b>${own}</b></span>${t.noAccess ? `<span class="msep"></span><span class="mi">${ms('lock', 16, K)}No access to the data</span>` : ''}</span>`;
-  return `<div class="arow">${ic}<div class="an"><span title="${esc((t.d ? t.d + ' · ' : '') + 'From ' + (t.src || 'unknown system'))}">${t.n}</span>${meta}</div><div class="aa"><span class="aact">${act}</span><span class="rmi" data-a="rmTable" data-v="${i}" title="Remove from your datasets">${ms('close', 20, '#334551')}</span></div></div>`;
+  const src = `<span class="am"><span class="mi">${ms('database', 16, K)}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">Data Owner <b>${own}</b></span>${t.noAccess ? `<span class="msep"></span><span class="mi">${ms('lock', 16, K)}No access to the data</span>` : ''}</span>`;
+  /* 18/12 : l'action vit sur la ligne du problème qu'elle règle ; en bout de ligne, seulement les boutons ronds (aperçu, retirer) */
+  const stl = (txt, col) => `<span class="am" style="display:flex;align-items:center;flex-wrap:wrap"><span${col ? ` style="color:${col}"` : ''}>${txt}</span><span class="msep"></span>${act}</span>`;
+  const meta = src + (reco && st === 'todo' ? stl(`Recommended: ${m.what}`, '#007ACD')
+    : reco ? stl(`Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · recommended: ${m.what}`)
+    : st === 'todo' ? stl(`Missing: ${m.what}`, O)
+    : st === 'wait' ? stl(`Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · missing: ${m.what}`) : '');
+  return `<div class="arow">${ic}<div class="an"><span title="${esc((t.d ? t.d + ' · ' : '') + 'From ' + (t.src || 'unknown system'))}">${t.n}</span>${meta}</div><div class="aa" style="gap:8px">${stip(rb('visibility', 'tPrev', i, ''), 'Preview')}${stip(rb('close', 'rmTable', i, ''), 'Remove from your datasets')}</div></div>`;
 }
 let DEMSG = '';
 let BRING = '';
@@ -1398,7 +1400,7 @@ function tablesBody() {
   const sugA = sugI.length ? `<div class="chg11" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="display:inline-flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:#60798B">${AIP(16)}Suggested from your description</span>${sugI.map(k => `<span title="${esc((TABLES[k].why || '').replace(/<[^>]+>/g, ''))}" style="display:inline-flex;gap:8px;align-items:center;height:32px;padding:0 8px 0 12px;border:1px solid #CCD4DA;background:#fff;font-size:14px;line-height:20px">${ms('table', 16, '#9261B7')}${TABLES[k].n}<span class="lk" style="font-size:14px;display:inline-flex;gap:4px;align-items:center" data-a="addTable" data-v="${k}">${ms('add', 16, '#007ACD')}Add</span></span>`).join('')}</div>` : '';
   /* suggestions (16/12) : une liste comme « Your tables », avec de quoi juger la table (description, stockage, taille, Data Owner) et pourquoi on la propose */
   const sugRow = k => { const t = TABLES[k];
-    return `<div class="arow" data-a="tPrev" data-v="${k}" style="cursor:pointer" title="See the details of this dataset">${ms('table', 20, '#9261B7')}<div class="an"><span style="font-weight:700">${t.n}</span><span class="am" style="color:${t.d ? '#334551' : '#60798B'}">${t.d ? esc(t.d) : 'No description yet'}</span></div><div class="aa" style="display:flex;gap:24px;align-items:center;padding-left:40px"><span class="lk" style="font-size:14px;line-height:20px;white-space:nowrap;display:flex;gap:8px;align-items:center" data-a="tPrev" data-v="${k}">${ms('visibility', 20, '#007ACD')}Preview</span><span class="btn sec" style="white-space:nowrap;background:#fff" data-a="addTable" data-v="${k}">${ms('add', 20, '#007ACD')}Add</span></div></div>`; };
+    return `<div class="arow" data-a="tPrev" data-v="${k}" style="cursor:pointer" title="See the details of this dataset">${ms('table', 20, '#9261B7')}<div class="an"><span style="font-weight:700">${t.n}</span>${t.d ? `<span class="ad" style="font-size:14px;line-height:20px;color:#334551;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.d)}</span>` : ''}<span class="am"><span class="mi">${ms('database', 16, '#60798B')}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">${t.own ? `Data Owner <b>${t.own === ME ? 'you' : esc(t.own)}</b>` : 'No Data Owner yet'}</span>${t.d ? '' : `<span class="msep"></span><span class="mi">No description yet</span>`}</span></div><div class="aa" style="display:flex;gap:16px;align-items:center;padding-left:40px">${stip(`<span class="rib" data-a="tPrev" data-v="${k}">${ms('visibility', 16, '#334551')}</span>`, 'Preview')}<span class="btn sec" style="white-space:nowrap;background:#fff" data-a="addTable" data-v="${k}">${ms('add', 20, '#007ACD')}Add</span></div></div>`; };
   const sh = (t, n, extra = '') => `<div style="display:flex;gap:16px;align-items:baseline;padding-bottom:12px;font-size:14px;line-height:20px"><b style="font-size:16px;line-height:24px">${t}</b><span style="color:#60798B">${n}</span><span style="flex:1"></span>${extra}</div>`;
   const sugB = sugI.length ? `<div class="chg11 sB">${sh('Suggested from your description', sugI.length)}<div class="abox">${sugI.map(sugRow).join('')}</div></div>` : '';
   const nTodo = selIdx().filter(tableMissing).length;
