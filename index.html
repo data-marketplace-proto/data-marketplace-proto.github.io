@@ -800,7 +800,7 @@ const selIdx = () => TABLES.map((t, i) => i).filter(i => S.d2.sel[i]);
 const nSel = () => selIdx().length;
 function dataItems() {
   const it = [];
-  if (S.d2.sel[1] && !S.d3.res.cols) it.push('cols');
+  /* 18/12 : descriptions de colonnes et fréquence ne sont pas obligatoires (référentiel V1.1 : Optional sur CDH, SMUS, DBX) : recommandées, elles ne bloquent rien */
   if (S.d2.sel[2] && !S.d3.res.desc) it.push('desc');
   return it;
 }
@@ -821,7 +821,6 @@ function matItems() {
   add('Data Product Consumers', a.cons.trim(), 'goStep|1', 'Describe, Consumers'); add('Data Product Owner', a.owner, 'goStep|1', 'Describe, Ownership'); add('Data Domain', a.dom, 'goStep|1', 'Describe, Classification');
   add('Output datasets', b.done.includes('tables') && nSel(), 'goStep|2', 'Data, Datasets'); 0;
   add('Access Method', b.done.includes('access'), 'goStep|2', 'Data, How people access it'); add('Access Instructions', b.done.includes('access') && b.instr, 'goStep|2', 'Data, How people access it');
-  if (b.sel[1]) add('weekly_feedstock_recipe · Column Descriptions, Frequency', S.d3.res.cols, 'goStep|2', 'Data, Datasets');
   if (b.sel[2]) add('feedstock_lab_analysis · Description, Confidentiality Level, PII', S.d3.res.desc, 'goStep|2', 'Data, Datasets');
   Object.keys(GROUPS).forEach(g => { const cs = crit().filter(c => c.g === g); cs.forEach(c => add(c.l, answered(c), 'openG|' + g, 'Check and publish, ' + GROUPS[g][0])); });
   return it;
@@ -1287,8 +1286,9 @@ function aRow(i) {
   const t = TABLES[i], miss = tableMissing(i), d3 = S.d3, G = '#008836', O = '#BC5921', K = '#60798B';
   const m = miss ? tMiss(i) : null;
   const askedTo = !miss ? '' : t.miss === 'cols' ? ((d3.asked.cols || (d3.sent && d3.sentSel.cols)) ? (d3.colsWho || d3.helper) : '') : t.miss === 'owner' ? ((d3.askedOwn || {})[i] ? DDO() : '') : (d3.asked.desc ? t.own : '');
+  const reco = miss && t.miss === 'cols';
   const st = !miss ? 'ok' : askedTo ? 'wait' : 'todo';
-  const ic = st === 'ok' ? ms('check_circle', 20, G, 'fill') : st === 'todo' ? ms('error', 20, O, 'fill') : ms('schedule', 20, K);
+  const ic = st === 'ok' || (reco && st === 'todo') ? ms('check_circle', 20, G, 'fill') : st === 'todo' ? ms('error', 20, O, 'fill') : ms('schedule', 20, K);
   const L = (txt, a, v = '') => `<span class="lk" style="font-size:14px;line-height:20px;gap:4px;white-space:nowrap" data-a="${a}" data-v="${esc(v)}">${txt}</span>`;
   let act = '';
   /* comme la liste My data en prod : édition et retrait en boutons ronds en bout de ligne ; une demande à quelqu'un garde son libellé */
@@ -1297,7 +1297,9 @@ function aRow(i) {
   if (st === 'todo') act = t.miss === 'cols' ? (t.own === ME ? L(ms('edit', 16, '#007ACD') + 'Complete', 'colsDlg') : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(S.d1.tc || 'someone'), 'ask', 'cols')) : t.miss === 'owner' ? L(ms('send', 16, '#007ACD') + 'Ask ' + DDO() + '', 'askOwn', i) : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(t.own), 'ask', 'desc');
   else if (st === 'wait') act = t.miss === 'cols' ? (remT('cols') ? remL('cols') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindCols')) : t.miss === 'desc' ? (remT('desc') ? remL('desc') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindDesc')) : (remT('own' + i) ? remL('own' + i) : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindOwn', i));
   const own = t.own ? (t.own === ME ? 'you' : esc(t.own)) : 'none yet';
-  const meta = st === 'todo' ? `<span class="am" style="color:${O}">Missing: ${m.what}</span>`
+  const meta = reco && st === 'todo' ? `<span class="am"><span class="mi">${ms('database', 16, K)}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">Recommended: ${m.what}</span></span>`
+    : reco ? `<span class="am">Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · recommended: ${m.what}</span>`
+    : st === 'todo' ? `<span class="am" style="color:${O}">Missing: ${m.what}</span>`
     : st === 'wait' ? `<span class="am">Asked to ${esc(askedTo)}${S.scen === 'wait5' ? ', 5 days ago' : ' today'} · missing: ${m.what}</span>`
     : `<span class="am"><span class="mi">${ms('database', 16, K)}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">Data Owner <b>${own}</b></span>${t.noAccess ? `<span class="msep"></span><span class="mi">${ms('lock', 16, K)}No access to the data</span>` : ''}</span>`;
   return `<div class="arow">${ic}<div class="an"><span title="${esc((t.d ? t.d + ' · ' : '') + 'From ' + (t.src || 'unknown system'))}">${t.n}</span>${meta}</div><div class="aa"><span class="aact">${act}</span><span class="rmi" data-a="rmTable" data-v="${i}" title="Remove from your datasets">${ms('close', 20, '#334551')}</span></div></div>`;
