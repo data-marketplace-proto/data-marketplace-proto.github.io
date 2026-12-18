@@ -734,7 +734,7 @@ const AC = {
   tc: { list: () => HELPERS.concat(PEOPLE.filter(p => p[0] !== ME)), ic: 'person', get: () => S.d1.tc, set: v => { S.d1.tc = v; S.d3.helper = v; flash(['who']); }, ph: 'Search a person' },
   tc3: { list: () => HELPERS.concat(PEOPLE.filter(p => p[0] !== ME)), ic: 'person', get: () => S.d1.tc, set: v => { S.d1.tc = v; S.d3.helper = v; S.d3.err = {}; }, ph: 'Search your technical contact' },
   ask: { list: () => HELPERS.concat(PEOPLE.filter(p => p[0] !== ME)), ic: 'person', get: () => S.modal && S.modal.who, set: v => { S.modal.who = v; }, ph: 'Search a person' },
-  share: { list: () => EVERYONE.filter(p => !S.shared.some(s => s.p === p[0]) && p[0] !== S.d1.tc), ic: 'person', get: () => S.modal && S.modal.who, set: v => { S.modal.who = v; }, ph: 'Search a person' },
+  share: { list: () => EVERYONE.filter(p => !S.shared.some(s => s.p === p[0]) && p[0] !== S.d1.tc && !((S.modal && S.modal.whos) || []).includes(p[0])), ic: 'person', get: () => '', set: v => { const m = S.modal; m.whos = (m.whos || []).concat(v); }, ph: 'Search a person, then press Enter' },
   terms: { list: () => GLOSSARY, ic: 'menu_book', get: () => '', set: v => { const t = S.d1.terms; if (!t.includes(v)) { t.push(v); flash(['head']); } }, ph: 'Search the glossary', multi: true, unit: 'term' },
   de1: { list: () => HELPERS.concat(PEOPLE.filter(p => p[0] !== ME)), ic: 'person', get: () => deTo()[0] || '', set: v => { S.d2.deTo = [v]; S.d2.deErr = ''; }, ph: 'Search a person' },
   ch: { list: () => [['Nadia Ferhat', 'Catalog champion, Networks']].concat(PEOPLE.filter(p => p[0] !== ME)), ic: 'person', get: () => S.d2.chTo != null ? S.d2.chTo : 'Nadia Ferhat', set: v => { S.d2.chTo = v; S.d2.chErr = ''; }, sub: v => v === 'Nadia Ferhat' ? 'Catalog champion, Networks' : roleOf(v), ph: 'Search a person' },
@@ -1710,7 +1710,7 @@ function mydata() {
     <div class="fmd-tools"><div style="display:flex;gap:8px"><span class="fbt">${fi('filter16')}Filter</span><span style="position:relative;display:inline-flex"><span class="fbt${M.open ? ' on' : ''}" data-a="mdMat">${fi('battery16')}Data maturity</span>${M.open ? `<div class="fdd mdpop"><div class="fdd-h">Filter by maturity</div><div class="fdd-l">${MATS.map(m => `<div class="fdd-o" data-a="mdMatPick" data-v="${m[0]}"><span class="frd${M.mat === m[0] ? ' on' : ''}"></span><span style="flex:1">${m[1]}</span><span class="fdd-n">${m[2]}</span></div>`).join('')}</div></div>` : ''}</span><span class="fbt">${fi('work16', '#171D21')}Business Terms</span></div>
       <div class="fsrch">${fi('search24', '#60798B')}<span>Search in EM product</span></div></div>
     ${M.mat !== 'all' ? `<div style="display:flex;gap:8px;margin-top:16px"><span class="fchip"><span>Data maturity</span><span style="color:#60798B">is</span><span>${MLAB[M.mat]}</span><span data-a="mdMatPick" data-v="all" style="cursor:pointer;display:flex">${ms('close', 24, '#171D21')}</span></span></div>` : ''}
-    <div class="fmd-list"><div class="fmd-lh"><div style="grid-column:1/4;display:flex;gap:24px;align-items:center"><span style="display:flex;gap:10px;align-items:center"><span class="fck${nSelR ? ' on' : ''}" data-a="mdSelAll" style="cursor:pointer">${nSelR ? '<i style="width:10px;height:2px;background:#fff"></i>' : ''}</span><span style="font-size:15px;color:#171D21">${nSelR ? `${nSelR} dataset/table selected` : `Select all dataset/table (${mdTables().length})`}</span>${rtip('sel')}</span><span style="width:1px;height:23px;background:#CCD4DA"></span><span style="background:#007BC5;${nSelR ? 'cursor:pointer' : 'opacity:.35'};color:#fff;font-size:12px;line-height:16px;padding:4px 16px"${nSelR ? ' data-a="mdEdit"' : ''}>Edit metadata</span></div>
+    <div class="fmd-list"><div class="fmd-lh"><div style="grid-column:1/4;display:flex;gap:24px;align-items:center"><span style="display:flex;gap:10px;align-items:center;width:264px;flex:none;white-space:nowrap"><span class="fck${nSelR ? ' on' : ''}" data-a="mdSelAll" style="cursor:pointer">${nSelR ? '<i style="width:10px;height:2px;background:#fff"></i>' : ''}</span><span style="font-size:15px;color:#171D21">${nSelR ? `${nSelR} dataset/table selected` : `Select all dataset/table (${mdTables().length})`}</span>${rtip('sel')}</span><span style="width:1px;height:23px;background:#CCD4DA"></span><span style="background:#007BC5;${nSelR ? 'cursor:pointer' : 'opacity:.35'};color:#fff;font-size:12px;line-height:16px;padding:4px 16px"${nSelR ? ' data-a="mdEdit"' : ''}>Edit metadata</span></div>
       <span style="display:flex;gap:4px;align-items:center;font-size:14px;line-height:24px;font-weight:700;color:#171D21">Maturity${rtip('mat')}</span><span style="display:flex;gap:4px;align-items:center;font-size:14px;line-height:24px;font-weight:700;color:#171D21">Quality${rtip('q')}</span>
       <div style="display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:14px;color:#334551;white-space:nowrap">1-10 of 53<span style="display:flex;gap:8px">${fi('chevL16')}${fi('chevR16')}</span></div></div>
     ${rows}</div></main></div>`;
@@ -1982,8 +1982,7 @@ function modal() {
     const already = (S.d1.tc ? row(S.d1.tc, 'Technical contact', '<span style="font-size:14px;color:#334551">Answers what you send</span>') : '')
       + S.shared.map((s, i) => row(s.p, roleOf(s.p), `<span style="font-size:14px;color:#334551">${s.perm}</span><span data-a="unshare" data-v="${i}" style="cursor:pointer;display:flex" title="Remove">${ms('close', 20, '#334551')}</span>`)).join('');
     return `<div class="scrim2" data-a="closeModal"></div><div class="dlg" style="width:640px"><div class="dh"><b>Share this draft</b><span data-a="closeModal" style="cursor:pointer;display:flex">${ms('close', 24, '#334551')}</span></div>
-      <div class="db"><div style="display:flex;gap:12px;align-items:flex-start"><div class="fl" style="flex:1">${lbl('Add people', 'They see the draft as it will be published, with its data contract.', '')}${ac('share', m.err)}${errL(m.err)}</div><div class="fl" style="padding-top:48px">${perm('f-perm', m.perm || 'Can view')}</div></div>
-      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:16px;color:#334551"><span><b style="color:#171D21">Can view:</b> reads the preview and the contract, and sends you feedback.</span><span><b style="color:#171D21">Can edit:</b> changes the draft with you. Only you can publish.</span></div>
+      <div class="db"><div style="display:flex;gap:12px;align-items:flex-start"><div class="fl" style="flex:1">${lbl('Add people', 'They see the draft as it will be published, with its data contract.', '')}${ac('share', m.err)}${errL(m.err)}${(m.whos || []).length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">${m.whos.map((w, i) => `<span style="display:inline-flex;align-items:center;gap:4px;height:24px;box-sizing:border-box;padding:2px 4px 2px 8px;background:#E9F0FB;color:#171D21;font-size:12px;line-height:16px;white-space:nowrap">${esc(w)}<span style="color:#60798B">· ${esc(roleOf(w))}</span><span data-a="unpick" data-v="${i}" style="cursor:pointer;display:flex" title="Remove">${ms('close', 16, '#60798B')}</span></span>`).join('')}</div>` : ''}</div><div class="fl" style="padding-top:48px">${perm('f-perm', m.perm || 'Can view')}</div></div>
       ${already ? `<div style="display:flex;flex-direction:column"><b style="font-size:14px;padding-bottom:4px">Already shared with</b>${already}</div>` : ''}
       <div class="im info" style="font-size:12px;line-height:16px">${ms('lock', 16, '#007ACD')}<span>Sharing the draft never gives access to the data in the datasets.</span></div></div>
       <div class="df"><span class="btn sec" data-a="copyLink">${ms('link', 20, '#007ACD')}Copy link</span>${btn('Share', 'doShare')}</div></div>`;
@@ -2409,7 +2408,7 @@ const A = {
   popClose() { S.d1.pop = false; S.d1.dq = ''; render(); },
   popDone() { const a = S.d1; if (a.tmp.length) { [a.dom1, a.dom2, a.dom3] = [a.tmp[0] || '', a.tmp[1] || '', a.tmp[2] || '']; a.dom = a.tmp.join(' › '); a.err.dom = ''; flash(['head']); } a.pop = false; a.dq = ''; render(); },
   /* autocomplétion */
-  acPick(v) { const [k, n] = v.split('|'); AC[k].set(n); if (k === 'de') { S.d2.deErr = ''; S.ac.de = { q: '', open: false }; render(); return; } S.ac[k] = AC[k].multi ? { q: S.ac[k] ? S.ac[k].q : '', open: true } : { q: '', open: false }; if (S.modal) S.modal.err = ''; render(); if (AC[k].multi) focusAc(k); },
+  acPick(v) { const [k, n] = v.split('|'); AC[k].set(n); if (k === 'de') { S.d2.deErr = ''; S.ac.de = { q: '', open: false }; render(); return; } S.ac[k] = AC[k].multi ? { q: S.ac[k] ? S.ac[k].q : '', open: true } : { q: '', open: false }; if (S.modal) S.modal.err = ''; render(); if (AC[k].multi || k === 'share') focusAc(k); },
   acClear(k) {
     if (k === 'owner') S.d1.owner = '';
     if (k === 'loc') { S.d1.loc = ''; S.ac.loc = { q: '', open: true }; }
@@ -2514,10 +2513,12 @@ const A = {
   /* partage et relecture */
   share() { S.modal = { k: 'share', who: '', perm: 'Can view', err: '' }; render(); },
   doShare() {
-    const m = S.modal; if (!m.who) { m.err = 'Choose a person.'; return render(); }
-    S.shared.push({ p: m.who, perm: m.perm || 'Can view' }); S.modal = null;
-    toast(`Shared with ${m.who}. ${first(m.who)} gets a link by email and in Teams.`, `See it as ${first(m.who)}`, 'asReviewer');
+    const m = S.modal, ws = m.whos || []; if (!ws.length) { m.err = 'Add at least one person.'; return render(); }
+    ws.forEach(w => S.shared.push({ p: w, perm: m.perm || 'Can view' })); S.modal = null;
+    const last = ws[ws.length - 1];
+    toast(ws.length > 1 ? `Shared with ${ws.length} people. They get a link by email and in Teams.` : `Shared with ${last}. ${first(last)} gets a link by email and in Teams.`, `See it as ${first(last)}`, 'asReviewer');
   },
+  unpick(i) { S.modal.whos.splice(+i, 1); render(); },
   unshare(i) { S.shared.splice(+i, 1); render(); },
   copyLink() { try { navigator.clipboard.writeText(location.href.split('#')[0] + '#review'); } catch (e) {} toast('Link copied. It opens the draft in review mode.'); },
   asReviewer() { S.reviewer = S.shared[S.shared.length - 1].p; S.v = 'review'; S.fbOpen = false; S.fbText = ''; S.toast = null; window.scrollTo(0, 0); render(); },
@@ -2671,7 +2672,7 @@ app.addEventListener('focusin', e => {
   if (/^ac-/.test(id)) {
     const k = id.slice(3);
     if (typing || t.value) return;
-    if (ACEX[k] && !(k === 'src' && S.d2.src.length > 2)) { autotype(id, ACEX[k], 1); return; }
+    if (ACEX[k] && !(k === 'src' && S.d2.src.length > 2) && !(k === 'share' && S.modal && (S.modal.whos || []).length)) { autotype(id, ACEX[k], 1); return; }
     if (!acSt(k).open) { S.ac[k].open = true; render(); refocus(id, 0); }
     return;
   }
