@@ -1680,7 +1680,7 @@ function mydata() {
     const waitTxt = Object.values(S.d3.wait).some(Boolean) ? `Waiting for ${S.d3.helper}` : (S.pub.failed ? 'Publishing failed' : '');
     rows += `<div class="fmd-row draft"><span class="fck fck24" style="opacity:.35"></span>${thumbDP}<div class="fmd-l1"><div class="fmd-tx"><div class="fmd-tt dp"><b style="display:flex;gap:8px;align-items:center">${esc(S.d1.name)}<span class="tag or">Draft</span></b><span>${esc(S.d1.desc)}</span></div>
       <div class="fmd-meta"><span class="g4">${fi('dp11')}<span style="color:#171D21">Data product</span></span>${sep}<span style="color:#60798B">${S.d2.sel.filter(Boolean).length} tables</span>${sep}<span style="color:#60798B">Saved just now</span></div></div>
-      <div class="fmd-matc"><span>${done} of ${tot} to publish</span><div class="bar" style="width:120px"><i style="width:${Math.round(done / tot * 100)}%"></i></div><span style="font-size:12px;color:#BC5921">${waitTxt}</span></div><div class="fmd-q"></div><div class="fmd-act" style="width:auto"><span class="btn sec" data-a="resume">Resume</span></div></div></div>`;
+      <div class="fmd-matc"><span>${done} of ${tot} to publish</span><span style="display:block;width:96px;height:4px;background:#CCD4DA;border-radius:2px;overflow:hidden"><i style="display:block;height:4px;width:${Math.round(done / tot * 100)}%;background:#435C6E;border-radius:2px"></i></span>${waitTxt ? `<span style="font-size:12px;color:#BC5921">${waitTxt}</span>` : ''}</div><div class="fmd-q">${qtag('n/a')}</div><div class="fmd-act" style="width:auto"><span class="btn sec" data-a="resume">Resume</span></div></div></div>`;
   }
   if (S.published) rows += row(true, esc(S.d1.name), esc(S.d1.desc), dpMeta(S.d2.sel.filter(Boolean).length), 'Data product', 3, 'n/a', 'fresh2');
   const R = [[true, dpMeta(3), 'Best-in-class data product', 4, 'n/a', '', 'best'], [true, dpMeta(3), 'Best-in-class data product', 4, 'n/a', '', 'best'], [true, dpMeta(3), 'Data product', 3, 'n/a', '', 'dp']];
@@ -2165,11 +2165,11 @@ function render() {
       S._po = ok;
       const PK = { name: 'top', bv: 'bv', dom: 'terms', owner: 'who', tables: 'ds', access: 'dc' }[ok];
       const tg = PK && PK !== 'top' ? sd.querySelector(`[data-pk="${PK}"]`) : null;
-      /* l'aperçu ne défile que si la partie que l'on remplit n'est plus visible du tout (un bout visible en bas suffit : pas de défilement) */
-      const sr = sd.getBoundingClientRect(), vis = el => { const r = el.getBoundingClientRect(); return r.bottom > sr.top + 24 && r.top < sr.bottom - 48; };
+      /* 18/12 : l'aperçu défile dès que la partie que l'on remplit n'est pas entièrement visible, juste assez pour la voir en entier avec 64 px d'air dessous */
+      const sr = sd.getBoundingClientRect(), vis = el => { const r = el.getBoundingClientRect(); return r.top >= sr.top && r.bottom <= sr.bottom - 24; };
       if (PK === 'top') { if (sd.scrollTop > 0) sd.scrollTo({ top: 0, behavior: 'smooth' }); }
       /* 18/12 : défilement minimal : on fait juste entrer la partie dans l'aperçu (alignée en bas), sans l'envoyer tout en haut */
-      else if (tg && !vis(tg)) { const r = tg.getBoundingClientRect(); const d = r.top < sr.top ? r.top - sr.top - 24 : Math.min(r.bottom - sr.bottom + 24, r.top - sr.top - 24); sd.scrollTo({ top: sd.scrollTop + d, behavior: 'smooth' }); }
+      else if (tg && !vis(tg)) { const r = tg.getBoundingClientRect(); const d = r.top < sr.top ? r.top - sr.top - 24 : Math.min(r.bottom - sr.bottom + 64, r.top - sr.top - 24); sd.scrollTo({ top: sd.scrollTop + d, behavior: 'smooth' }); }
     }
   }
   app.querySelectorAll('.lk').forEach(l => l.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'lt'; sp.textContent = n.textContent; l.replaceChild(sp, n); } }));
