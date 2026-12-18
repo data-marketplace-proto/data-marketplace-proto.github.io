@@ -667,14 +667,14 @@ const TABLES = [
   { src: 'Plant sensors (IoT)', n: 'feedstock_lab_analysis', d: '', sz: '640 rows · 18 columns', nc: 18, why: 'Columns match « feedstock_type », « batch_tonnage »', own: 'Marc Dubois', miss: 'desc', loc: ['CommonDataHub', 'biomethane_lab', 'analysis'], sug: 1, freq: 'Weekly' },
   { src: 'Plant referential', n: 'biogas_plant_list', d: 'Reference list of biogas and biomethane plants, with location and capacity', sz: '412 rows · 15 columns', nc: 15, why: 'Same Data Domain as your selection', own: 'Marc Dubois', loc: ['Databricks', 'referential', 'plants'], sug: 1, freq: 'Monthly' },
   { src: 'GRDF injection points', n: 'biogas_injection_daily', d: 'Daily biomethane injected in the grid, per injection point', sz: '91,200 rows · 8 columns', nc: 8, own: 'GRDF Data Office', noAccess: 1, loc: ['Databricks', 'networks_prod', 'injection'], freq: 'Daily' },
-  { src: 'Plant sensors (IoT)', n: 'biogas_quality_lab', d: 'Gas quality measures of biomethane before injection', sz: '5,104 rows · 22 columns', nc: 22, own: ME, loc: ['CommonDataHub', 'biomethane_lab', 'quality'], freq: 'Weekly' },
+  { src: 'Plant sensors (IoT)', n: 'biogas_quality_lab', d: 'Gas quality measures of biomethane before injection', sz: '5,104 rows · 22 columns', nc: 22, own: ME, miss: 'reco2', loc: ['CommonDataHub', 'biomethane_lab', 'quality'], sug: 1 },
   /* catalogue élargi : pour voir une longue liste de résultats, et des tables sans Data Owner */
-  ...[['raw_meter_readings', 'Raw readings of gas meters, every 10 minutes', '4.2M rows · 6 columns', ''], ['renewable_gas_contracts', 'Purchase contracts for renewable gas, with the name and contact of each supplier', '1,830 rows · 24 columns', 'Sophie Laurent'],
-      ['region_reference', '', '18 rows · 4 columns', ''], ['grid_pressure_readings', 'Pressure measured on the gas grid, per station', '12.6M rows · 7 columns', 'Networks Data Office'],
-      ['retail_customer_regions', 'Customers per region and segment', '96 rows · 5 columns', 'Julie Martin'], ['rng_certificates_registry', 'Guarantees of origin issued for renewable gas', '22,410 rows · 12 columns', ''],
+  ...[['raw_meter_readings', 'Raw readings of gas meters, every 10 minutes', '4.2M rows · 6 columns', ME], ['renewable_gas_contracts', 'Purchase contracts for renewable gas, with the name and contact of each supplier', '1,830 rows · 24 columns', 'Sophie Laurent'],
+      ['region_reference', '', '18 rows · 4 columns', ME], ['grid_pressure_readings', 'Pressure measured on the gas grid, per station', '12.6M rows · 7 columns', 'Networks Data Office'],
+      ['retail_customer_regions', 'Customers per region and segment', '96 rows · 5 columns', 'Julie Martin'], ['rng_certificates_registry', 'Guarantees of origin issued for renewable gas', '22,410 rows · 12 columns', ME],
       ['reactor_temperature_log', 'Temperature of each digester, every hour', '1.1M rows · 5 columns', 'Marc Dubois'], ['tmp_rr_extract_v2', '', '3,120 rows · 31 columns', ''],
       ['revenue_biomethane_monthly', 'Monthly revenue of biomethane sales, per plant', '2,400 rows · 9 columns', 'Finance Data Office'], ['residue_supplier_list', 'Suppliers of agricultural residues', '640 rows · 11 columns', 'Marc Dubois']]
-    .map(([n, d, sz, own]) => ({ src: 'Networks SAP', n, d, sz, nc: +sz.split('· ')[1].split(' ')[0], own, loc: ['Databricks', 'networks_prod', 'misc'], cat: 1, miss: own ? undefined : 'owner', pii: n === 'renewable_gas_contracts' ? 1 : 0 }))
+    .map(([n, d, sz, own]) => ({ src: 'Networks SAP', n, d, sz, nc: +sz.split('· ')[1].split(' ')[0], own, loc: ['Databricks', 'networks_prod', 'misc'], cat: 1, miss: ['region_reference', 'raw_meter_readings'].includes(n) ? 'mydesc' : n === 'rng_certificates_registry' ? 'reco2' : own ? undefined : 'owner', pii: n === 'renewable_gas_contracts' ? 1 : 0 }))
 ];
 /* liste Collibra donnée par Fabien (18/12) : API, Direct access, Report, SQL, MCP, UI */
 const METHODS = [['API', 'Calls from an application.', 'api'], ['Direct access', 'Read straight from where the data is stored.', 'folder_open'], ['Report', 'A ready-made report.', 'bar_chart'], ['SQL', 'Queries on the datasets, in a notebook or a SQL tool.', 'database'], ['MCP', 'Read by an AI agent.', 'smart_toy'], ['UI', 'A screen or a dashboard.', 'dashboard']];
@@ -813,7 +813,7 @@ const leftAll = () => matItems().filter(x => !x.ok).length + (reviewed() ? 0 : 1
 const hereLeft = () => crit().filter(c => !answered(c)).length;
 function n1() { const a = S.d1; return [a.name && a.desc, a.bv.trim(), a.cons.trim(), a.owner, a.dom].filter(Boolean).length; }
 function n2() { const b = S.d2; return (b.done.includes('tables') ? 1 : 0) + (b.done.includes('access') ? 1 : 0); }
-const tableMissing = i => { const t = TABLES[i]; return t.miss && !S.d3.res[t.miss]; };
+const tableMissing = i => { const t = TABLES[i]; return t.miss && !S.d3.res[t.miss] && !(S.d3.tdone || {})[i]; };
 const reviewed = () => S.reviewed && S.reviewed === allYaml();
 const ready = () => !dataItems().length && !hereLeft() && n1() === N1C && n2() === 2 && reviewed();
 /* maturité : chaque critère obligatoire rempli fait avancer la jauge vers Data Product ; Best-in-class se complète après publication */
@@ -1267,7 +1267,7 @@ const fltHit = i => Object.keys(FLT).every(k => !fv(k).length || fv(k).includes(
 /* direction A (16/12) : ce qui manque à une table et l'action pour le compléter, réutilisé par la ligne compacte */
 function tMiss(i) {
   const t = TABLES[i], d3 = S.d3, tc = S.d1.tc;
-  const what = t.miss === 'cols' ? 'Column Descriptions, Frequency' : t.miss === 'owner' ? 'Data Owner' + (t.d ? '' : ', Description') : 'Description, Confidentiality Level, PII';
+  const what = t.miss === 'cols' || t.miss === 'reco2' ? 'Column Descriptions, Frequency' : t.miss === 'mydesc' ? (t.d ? 'Data Domain' : 'Description, Data Domain') : t.miss === 'owner' ? 'Data Owner' + (t.d ? '' : ', Description') : 'Description, Confidentiality Level, PII';
   const L = (txt, a, v = '') => `<span class="lk" style="font-size:12px;line-height:16px;gap:4px;white-space:nowrap" data-a="${a}" data-v="${esc(v)}">${txt}</span>`;
   const waitT = w => `<span style="display:flex;gap:4px;align-items:center;white-space:nowrap">${ms('schedule', 16, '#BC5921')}Asked to ${esc(w)}${S.scen === 'wait5' ? ', 5 days ago' : ''}</span>`;
   let act;
@@ -1287,7 +1287,7 @@ const SCOLS = {
 };
 const SUG_LIST = true; /* liste de suggestions (16/12), en attente de validation */
 /* 18/12 : maturité dans la recherche et les suggestions, même cellule que My data (libellé + jauge) */
-const tMat = t => (t.miss === 'desc' || t.miss === 'owner') ? ['Sandbox', 1] : ['Registered', 2];
+const tMat = (t, i = TABLES.indexOf(t)) => (['desc', 'owner', 'mydesc'].includes(t.miss) && !(S.d3.tdone || {})[i] && !(t.miss === 'desc' && S.d3.res.desc)) ? ['Sandbox', 1] : ['Registered', 2];
 const matCell = () => '';
 /* 18/12 : seulement l'exception, en tag du DS à côté du nom */
 const sbxTag = t => tMat(t)[0] === 'Sandbox' ? `<span style="display:inline-flex;align-items:center;height:20px;box-sizing:border-box;padding:2px 4px;margin-left:8px;background:#EBEEF1;color:#334551;font-size:12px;line-height:16px;font-weight:400;vertical-align:2px">Sandbox</span>` : '';
@@ -1296,7 +1296,7 @@ function aRow(i) {
   const t = TABLES[i], miss = tableMissing(i), d3 = S.d3, G = '#008836', O = '#BC5921', K = '#60798B';
   const m = miss ? tMiss(i) : null;
   const askedTo = !miss ? '' : t.miss === 'cols' ? ((d3.asked.cols || (d3.sent && d3.sentSel.cols)) ? (d3.colsWho || d3.helper) : '') : t.miss === 'owner' ? ((d3.askedOwn || {})[i] ? DDO() : '') : (d3.asked.desc ? t.own : '');
-  const reco = miss && t.miss === 'cols';
+  const reco = miss && (t.miss === 'cols' || t.miss === 'reco2');
   const st = !miss ? 'ok' : askedTo ? 'wait' : 'todo';
   const ic = st === 'ok' || (reco && st === 'todo') ? ms('check_circle', 20, G, 'fill') : st === 'todo' ? ms('error', 20, O, 'fill') : ms('schedule', 20, K);
   const L = (txt, a, v = '') => `<span class="lk" style="font-size:14px;line-height:20px;gap:4px;white-space:nowrap" data-a="${a}" data-v="${esc(v)}">${txt}</span>`;
@@ -1304,7 +1304,8 @@ function aRow(i) {
   /* comme la liste My data en prod : édition et retrait en boutons ronds en bout de ligne ; une demande à quelqu'un garde son libellé */
   const rb = (icn, a, v, tt) => `<span class="rib" data-a="${a}" data-v="${esc(String(v))}" title="${tt}">${ms(icn, 16, '#334551')}</span>`;
   const canEdit = st === 'todo' && t.miss === 'cols' && t.own === ME;
-  if (st === 'todo') act = t.miss === 'cols' ? (t.own === ME ? L(ms('edit', 16, '#007ACD') + 'Complete', 'colsDlg') : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(S.d1.tc || 'someone'), 'ask', 'cols')) : t.miss === 'owner' ? L(ms('send', 16, '#007ACD') + 'Ask ' + DDO() + '', 'askOwn', i) : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(t.own), 'ask', 'desc');
+  if (st === 'todo' && (t.miss === 'reco2' || t.miss === 'mydesc')) act = L(ms('edit', 16, '#007ACD') + 'Complete', 'tComplete', i);
+  else if (st === 'todo') act = t.miss === 'cols' ? (t.own === ME ? L(ms('edit', 16, '#007ACD') + 'Complete', 'colsDlg') : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(S.d1.tc || 'someone'), 'ask', 'cols')) : t.miss === 'owner' ? L(ms('send', 16, '#007ACD') + 'Ask ' + DDO() + '', 'askOwn', i) : L(ms('send', 16, '#007ACD') + 'Ask ' + esc(t.own), 'ask', 'desc');
   else if (st === 'wait') act = t.miss === 'cols' ? (remT('cols') ? remL('cols') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindCols')) : t.miss === 'desc' ? (remT('desc') ? remL('desc') : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindDesc')) : (remT('own' + i) ? remL('own' + i) : L(ms('notifications', 16, '#007ACD') + 'Remind', 'remindOwn', i));
   const own = t.own ? (t.own === ME ? 'you' : esc(t.own)) : 'none yet';
   const src = `<span class="am"><span class="mi">${ms('database', 16, K)}<b>${esc(t.loc[0])}</b></span><span class="msep"></span><span class="mi">Data Owner <b>${own}</b></span>${t.noAccess ? `<span class="msep"></span><span class="mi">${ms('lock', 16, K)}No access to the data</span>` : ''}</span>`;
@@ -2044,13 +2045,13 @@ function uePanel() {
   /* deux entrées : le crayon de My data (un dataset, Sandbox ou Registered) et « Complete » du builder (weekly_feedstock_recipe, Registered) */
   const name = md ? md.name : 'weekly_feedstock_recipe';
   const reqMiss = md && md.st === 'Sandbox' ? (md.desc ? ['dom'] : ['desc', 'dom']) : [];
-  const recos = reqMiss.length ? [] : md ? ['stew'] : ['freq', 'cols', 'stew'];
+  const recos = reqMiss.length ? [] : md && !md.reco ? ['stew'] : ['freq', 'cols', 'stew'];
   const nCh = Object.values(ok).filter(Boolean).length;
   const nFilled = 6 - reqMiss.filter(k => !ok[k]).length, left = 6 - nFilled;
   const pencil = ms('edit', 16, '#007ACD'), dot = v => `<span class="ue-dot"></span><span>${v}</span>`;
   const DEF = { stew: 'Ensures metadata quality and validates business definitions day to day.', desc: 'Plain-language explanation of what this dataset contains and what business question it answers.', dom: 'Top-level data domain from the ENGIE Data Map.', freq: 'How often the dataset is updated in the platform.', cols: 'The business meaning of each column, in words a business reader understands.' };
   const NAME = { stew: 'Data Steward', desc: 'Description', dom: 'Data Domain', freq: 'Frequency', cols: 'Column Descriptions' };
-  const TAG = k => ['desc', 'dom'].includes(k) ? 'Required' : k === 'stew' ? '' : md ? '' : 'Asked by your data product';
+  const TAG = k => ['desc', 'dom'].includes(k) ? 'Required' : k === 'stew' ? '' : md && !md.reco ? '' : 'Asked by your data product';
   const nDesc = COLS.filter(c => c[2] || (d.cols[c[0]] || '').trim()).length;
   const cur = { desc: md ? md.desc : 'Weekly share of each feedstock in the mix of each methanizer.', dom: md ? 'Gas Sourcing &amp; Dispatch' : 'Gas Sourcing &amp; Dispatch' };
   const row = (k, n, req, def, v, cls = '') => `<div class="ue-row"><div class="ue-l"><span class="ue-n">${n}${req ? `<span>${req}</span>` : ''}</span><span class="ue-d">${def}</span></div><div class="ue-v ${cls}">${v}</div><span class="ue-e"${k ? ` data-a="ueOpen" data-v="${k}"` : ''}>${pencil}Edit</span></div>`;
@@ -2090,7 +2091,7 @@ function uePanel() {
     + (tab === 'all' ? `<div class="ue-cat"><div class="ue-ch">${ms('settings', 20, '#171D21')}Technical metadata<span class="r">Filled in automatically</span>${ms('expand_more', 20, '#171D21')}</div></div>` : '');
   if (tab === 'changed' && !nCh) body = `<div style="font-size:14px;color:#60798B">No changes yet.</div>`;
   const reg = left === 0, nReco = recos.filter(k => !ok[k]).length;
-  const TOT = md ? 13 : 15, filled = TOT - recos.filter(k => !ok[k]).length - (tc || md ? 0 : 1);
+  const TOT = md && !md.reco ? 13 : 15, filled = TOT - recos.filter(k => !ok[k]).length - (tc || md ? 0 : 1);
   const banT = reg ? (md && md.st === 'Sandbox' ? 'This dataset will be Registered' : 'This dataset is Registered') : 'This dataset is in Sandbox';
   const banS = !reg ? `Fill ${left} required field${left > 1 ? 's' : ''} to get it Registered and visible in the catalog` : md && md.st === 'Sandbox' ? 'Publish your changes: it becomes visible in the catalog.' : recos.length ? (nReco ? `It is visible in the catalog. ${nReco} more metadata ${nReco > 1 ? 'are' : 'is'} recommended for your data product. ` : 'It is visible in the catalog, with everything recommended for your data product.') : 'It is visible in the catalog.';
   const banReg = `<div class="ue-ban"><div style="display:flex;gap:24px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="t" style="display:flex;gap:8px;align-items:center"><span class="ue-dot" style="margin:0"></span>${md && md.st === 'Sandbox' ? 'This dataset will be Registered' : 'This dataset is Registered'}</span><span class="s">${md && md.st === 'Sandbox' ? 'Publish your changes: it becomes visible in the catalog.' : nReco ? `Visible in the catalog. The more metadata you fill in, the easier it is to find and trust.` : 'Visible in the catalog, with all its metadata filled in.'}</span></div><span class="ue-cnt"><b>${filled}</b> <em>of ${TOT}</em> metadata filled</span></div><div class="ue-g">${Array.from({ length: TOT }, (_, i) => `<i class="${i < filled ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -2577,7 +2578,11 @@ const A = {
   ueGoReco(first) { const b = document.querySelector('.ue-b'), r = document.querySelector('.ue-e[data-v="freq"]') || document.querySelector('.ue-e[data-v="cols"]'); if (!b || !r) return; const row = r.closest('.ue-row') || r; b.scrollTo({ top: b.scrollTop + row.getBoundingClientRect().top - b.getBoundingClientRect().top - 120, behavior: 'smooth' }); },
   ueOpen(k) { S.ue.open = k; S.ue.anim = k; S.ue.tab = 'all'; S.d3.err = {}; render(); },
   ueClose() { S.ue.open = null; S.d3.err = {}; render(); },
+  tComplete(i) { const t = TABLES[+i]; S.modal = { k: 'cols' }; S.ue = { open: null, tab: 'all', ok: {}, val: {}, ds: { name: t.n, desc: t.d, st: t.miss === 'mydesc' ? 'Sandbox' : 'Registered', ti: +i, reco: t.miss === 'reco2' } }; S.d3.err = {}; render(); },
   uePublish() { const e = S.ue, ks = Object.keys(e.ok).filter(k => e.ok[k]);
+    if (e.ds && e.ds.ti != null) { const d = e.ds, t = TABLES[d.ti]; S.d3.tdone = S.d3.tdone || {};
+      if (d.reco ? (e.ok.freq && e.ok.cols) : ((t.d || e.ok.desc) && e.ok.dom)) { S.d3.tdone[d.ti] = true; if (e.val.desc) t.d = e.val.desc; }
+      S.modal = null; flash(['ds']); toast(d.st === 'Sandbox' && S.d3.tdone[d.ti] ? `${d.name} published. It is now Registered and visible in the catalog.` : `${d.name}: changes published.`); return; }
     if (e.ds) { const d = e.ds, reg = d.st === 'Sandbox' && (d.desc ? ['dom'] : ['desc', 'dom']).every(k => e.ok[k]); S.modal = null; toast(reg ? `${d.name} published. It is now Registered and visible in the catalog.` : `${d.name}: changes published.`); return; }
     if (e.ok.freq && e.ok.cols) return A.saveCols(); S.modal = null; flash(['ds']); toast(`weekly_feedstock_recipe updated: ${['freq', 'cols', 'stew'].filter(k => e.ok[k]).map(k => ({ freq: 'Frequency', cols: 'Column Descriptions', stew: 'Data Steward' })[k]).join(', ')}.`); },
   ueTab(t) { S.ue.tab = t; S.ue.open = null; render(); },
