@@ -807,12 +807,14 @@ function dataItems() {
   const it = [];
   /* 18/12 : descriptions de colonnes et fréquence ne sont pas obligatoires (référentiel V1.1 : Optional sur CDH, SMUS, DBX) : recommandées, elles ne bloquent rien */
   if (S.d2.sel[2] && !S.d3.res.desc) it.push('desc');
+  ownMiss().forEach(i => it.push('t' + i));
   return it;
 }
 const leftAll = () => matItems().filter(x => !x.ok).length + (reviewed() ? 0 : 1);
 const hereLeft = () => crit().filter(c => !answered(c)).length;
 function n1() { const a = S.d1; return [a.name && a.desc, a.bv.trim(), a.cons.trim(), a.owner, a.dom].filter(Boolean).length; }
 function n2() { const b = S.d2; return (b.done.includes('tables') ? 1 : 0) + (b.done.includes('access') ? 1 : 0); }
+const ownMiss = () => selIdx().filter(i => TABLES[i].own === ME && TABLES[i].miss === 'mydesc' && !(S.d3.tdone || {})[i]);
 const tableMissing = i => { const t = TABLES[i]; return t.miss && !S.d3.res[t.miss] && !(S.d3.tdone || {})[i]; };
 const reviewed = () => S.reviewed && S.reviewed === allYaml();
 const ready = () => !dataItems().length && !hereLeft() && n1() === N1C && n2() === 2 && reviewed();
@@ -826,7 +828,9 @@ function matItems() {
   add('Data Product Consumers', a.cons.trim(), 'goStep|1', 'Describe, Consumers'); add('Data Product Owner', a.owner, 'goStep|1', 'Describe, Ownership'); add('Data Domain', a.dom, 'goStep|1', 'Describe, Classification');
   add('Output datasets', b.done.includes('tables') && nSel(), 'goStep|2', 'Data, Datasets'); 0;
   add('Access Method', b.done.includes('access'), 'goStep|2', 'Data, How people access it'); add('Access Instructions', b.done.includes('access') && b.instr, 'goStep|2', 'Data, How people access it');
-  if (b.sel[2]) add('feedstock_lab_analysis · Description, Confidentiality Level, PII', S.d3.res.desc, 'goStep|2', 'Data, Datasets');
+  if (b.sel[2]) add('feedstock_lab_analysis · Description, Confidentiality Level, PII', S.d3.res.desc, 'ask|desc', 'Data, Datasets');
+  /* 19/12 : ses propres datasets sans champs obligatoires : elle les complète elle-même, dans l'éditeur unitaire */
+  ownMiss().forEach(i => add(TABLES[i].n + ' · ' + (TABLES[i].d ? 'Data Domain' : 'Description, Data Domain'), false, 'tComplete|' + i, 'Data, Datasets'));
   Object.keys(GROUPS).forEach(g => { const cs = crit().filter(c => c.g === g); cs.forEach(c => add(c.l, answered(c), 'openG|' + g, 'Check and publish, ' + GROUPS[g][0])); });
   return it;
 }
@@ -1601,10 +1605,19 @@ function step3() {
 /* 18/12 : ce qui reste des étapes 1 et 2, et la relecture des contrats, sous les contrôles (avant : colonne de droite) */
 function alsoBefore() {
   const miss = matItems().filter(x => !x.ok && !x.where.startsWith('Check and publish')), groups = [];
-  miss.forEach(x => { let g = groups.find(y => y.where === x.where); if (!g) groups.push(g = { where: x.where, go: x.go, ls: [] }); g.ls.push(x.l); });
+  /* 19/12 : un dataset à compléter = une ligne, et l'action s'ouvre ici : éditeur unitaire si c'est le sien, demande au Data Owner sinon */
+  const one = x => /^(ask\|desc|tComplete\|)/.test(x.go), key = x => one(x) ? x.go : x.where;
+  miss.forEach(x => { let g = groups.find(y => y.k === key(x)); if (!g) groups.push(g = { k: key(x), where: x.where, go: x.go, ls: [] }); g.ls.push(x.l); });
   const lk = (go, l) => `<span class="lk" style="display:flex;gap:8px;align-items:center" data-a="${go.split('|')[0]}" data-v="${go.split('|')[1] || ''}">${ms('edit', 20, '#007ACD')}${l}</span>`;
   const tt = t => `<span class="t" style="flex-direction:row;gap:8px;align-items:center;width:320px;font-weight:700">${esc(t)}</span>`;
-  const rows = groups.map(g => `<div class="sum">${DASH()}${tt(g.where)}<span class="v"><span class="mis">${g.ls.length} to complete</span></span>${lk(g.go, 'Complete')}</div>`).join('');
+  /* 19/12 : le seul dataset à compléter appartient à Marc Dubois : on lui demande d'ici, sans renvoyer à l'étape Data */
+  const lkA = (go, ic, l) => `<span class="lk" style="display:flex;gap:8px;align-items:center;white-space:nowrap" data-a="${go.split('|')[0]}" data-v="${go.split('|')[1] || ''}">${ms(ic, 20, '#007ACD')}${l}</span>`;
+  const rows = groups.map(g => { const ak = g.go === 'ask|desc', wt = ak && S.d3.asked.desc, own = g.go.startsWith('tComplete|'), ot = own && TABLES[+g.go.split('|')[1]];
+    /* 19/12 : le titre nomme le dataset, la valeur dit les métadonnées qui manquent */
+    const v = wt ? `<span class="mis">Asked to Marc Dubois · waiting</span>` : ak ? `<span class="mis">Description, Confidentiality Level, PII</span>` : own ? `<span class="mis">${ot.d ? 'Data Domain' : 'Description, Data Domain'}</span>` : `<span class="mis">${g.ls.length} to complete</span>`;
+    const ttl = ak ? 'Data, feedstock_lab_analysis' : own ? 'Data, ' + ot.n : g.where;
+    const a = wt ? (remT('desc') ? remL('desc') : `<span class="lk" data-a="remindDesc">Remind</span>`) : ak ? lkA(g.go, 'send', 'Ask Marc Dubois') : lk(g.go, 'Complete');
+    return `<div class="sum">${wt ? ms('schedule', 20, '#BC5921') : DASH()}${tt(ttl)}<span class="v">${v}</span>${a}</div>`; }).join('');
   const rv = reviewed(), chgd = S.reviewed && !rv, nc = apOrdered().length || ports().length;
   const ct = `<div class="sum">${rv ? ms('check_circle', 20, '#008836') : chgd ? ms('error', 20, '#BC5921') : DASH()}${tt('Data contracts (' + nc + ')')}<span class="v">${rv ? 'Reviewed' : chgd ? '<span class="mis">An answer changed since your review</span>' : 'What your data product commits to'}</span>${lk('contract', rv ? 'View' : 'Review')}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px"><b style="font-size:16px;line-height:24px">Also before you submit</b><div style="border-top:1px solid #EBEEF1">${rows}${ct}</div></div>`;
