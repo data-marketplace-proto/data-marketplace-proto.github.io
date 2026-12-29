@@ -1839,18 +1839,13 @@ function waitBlock(k, p) {
   const more = l.length > 6 ? l.length - 5 : 0, on = m.all || !more;
   return { n: l.length, h: `${(on ? l : l.slice(0, 5)).map(({ key, m: x, i }) => `<div class="ue-row"><div class="ue-l"><span class="ue-n">${i.n}</span><span class="ue-d">${x.to}</span></div><div class="ue-v"><span>${W[i.t]} on ${x.date}<span class="cko-g" style="display:block">Reminder on ${x.days ? 'Dec 30' : 'Jan 5'}</span></span></div><span class="ue-e" data-a="ckSee" data-v="${key}">See the message</span></div>`).join('')}${more > 0 ? `<div class="ue-row"><span class="ue-e" data-a="waitAll">${on ? 'Show less' : `Show ${more} more`}</span></div>` : ''}` };
 }
-/* la zone d'action : un seul cadre, avec ses deux onglets dans son en-tête. Ils ne changent que ce cadre, jamais la liste du dessous. */
-const topTab = (n, w) => n && w ? (S.modal.tab === 'wait' ? 'wait' : 'start') : n ? 'start' : 'wait';
+/* la zone d'action : Start here, puis en bas du même cadre une ligne grise qui se déplie, avec ce qui attend une réponse */
 function topBox(k, p, n, rows, hint = '', cls = '') {
-  const w = waitBlock(k, p), on = topTab(n, w.n); if (!n && !w.n) return '';
-  const tab = (id, ic, t, c) => c ? `<div class="tb-t${on === id ? ' on ' + id : ''}${n && w.n ? '' : ' solo'}" role="tab" aria-selected="${on === id}" data-a="topPick" data-v="${id}">${ms(ic, 20, on === id && id === 'start' ? '#BC5921' : '#334551')}${t}<span class="ck-ct">${c}</span></div>` : '';
-  return `<div class="ue-cat cko-st tb-b ${on === 'start' ? 'start ' + cls : 'cko-wt'}"><div class="tb-h" role="tablist">${tab('start', 'flag', 'Start here', n)}${tab('wait', 'schedule', 'Waiting for an answer', w.n)}${on === 'start' && hint ? `<span class="r">${hint}</span>` : ''}</div>${on === 'start' ? rows : w.h}</div>`;
+  const w = waitBlock(k, p), m = S.modal, on = m.wt; if (!n && !w.n) return '';
+  return `<div class="ue-cat cko-st ${n ? 'start ' + cls : ''}">${n ? `<div class="ue-ch">${ms('flag', 20, '#BC5921')}Start here${hint ? `<span class="r">${hint}</span>` : ''}</div>${rows}` : ''}${w.n ? `<div class="wt-l${n ? '' : ' f'}" role="button" aria-expanded="${!!on}" data-a="waitTog">${ms('schedule', 20, '#60798B')}<span><b>${w.n}</b> waiting for an answer</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>${on ? `<div class="ow-g cko-wt${m.wx ? ' ckqe' : ''}">${w.h}</div>` : ''}` : ''}</div>`;
 }
 document.head.insertAdjacentHTML('beforeend', `<style>
-.tb-h{display:flex;align-items:stretch;height:48px;background:#F6F8F9;font-size:14px;line-height:20px}.tb-h .r{margin-left:auto;align-self:center;padding-right:16px;color:#60798B;white-space:nowrap}
-.tb-t{display:flex;align-items:center;gap:8px;padding:0 16px;cursor:pointer;color:#334551;white-space:nowrap;border-right:1px solid #CCD4DA;border-bottom:1px solid #CCD4DA;margin-bottom:-1px;position:relative}.tb-t:hover{background:#EEF2F6}
-.tb-t.on{font-weight:700;color:#171D21;background:#fff;border-bottom-color:#fff;cursor:default}.tb-t.on.start{background:#FDE3CF;border-bottom-color:#FDE3CF}
-.tb-t .ck-ct{background:#fff;border:1px solid #CCD4DA}.tb-t.solo{border-right:0;cursor:default}
+.wt-l{display:flex;align-items:center;gap:12px;height:48px;box-sizing:border-box;padding:0 16px;background:#F6F8F9;border-top:1px solid #EBEEF1;font-size:14px;line-height:20px;color:#334551;cursor:pointer}.wt-l:hover{background:#EEF2F6}.wt-l.f{border-top:0}.wt-l>:last-child{margin-left:auto}
 </style>`);
 function ownersPanel() {
   const m = S.modal, C = ckS(), k = C.dom, d = DOM[k], tot = d.assets.reduce((a, b) => a + b, 0), all = oAll(k), no = QD[k].mes.concat(QD[k].fix).filter(x => !x[1]).sort((a, b) => b[2] - a[2]), L = ckLog();
@@ -2034,9 +2029,9 @@ function qualityPanel() {
   const ids = [...m.rem.filter(id => L[id].st === 'rem'), ...m.top.filter(id => !qSent(byId(id)))], left = m.top.map(byId).filter(q => !qSent(q)), who = [...new Set(left.map(q => q.own))], slide = !m.seen; m.seen = true;
   const h = `<div class="scrim2" data-a="qClose"></div><div class="spanel ckq${slide ? ' in' : ''}"><div class="ph" style="padding:16px 40px"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="t">Quality</span><span class="s">${d.n}</span></div><span data-a="qClose" style="cursor:pointer;display:flex">${ms('close', 24, '#171D21')}</span></div>
     <div class="ckq-b" data-keep><div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${d.q[0] + d.q[1]}</b>of ${tot} datasets measured</div>${ckBar([[d.q[0], CKG.slate], [d.q[1], CKG.or], [d.q[2], CKG.grey]])}${ckLg([[d.q[0], CKG.slate, 'good'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'to measure']].filter(x => x[0]), 1)}</div>
-      ${topBox(k, 'quality', ids.length, ids.map(id => srow(byId(id))).join(''), m.rem.some(id => L[id].st === 'rem') ? 'No answer first, then the most viewed in 30 days' : 'The most viewed in 30 days', 'cko-sq')}
+      ${topBox(k, 'quality', ids.length, ids.map(id => srow(byId(id))).join(''), m.rem.some(id => L[id].st === 'rem') ? 'Requests without an answer, then the most viewed in 30 days' : 'The most viewed in 30 days', 'cko-sq')}
       <section><h3 style="margin-bottom:16px">${tot} datasets in your domain</h3>${grp('fix', CKG.or, QD[k].fix.length, 'to fix: overall score below 80%, or one check below 50%', [...QD[k].fix].sort((a, b) => b[2] - a[2]).map(x => row(x)).join(''))}${grp('mes', CKG.grey, QD[k].mes.length, 'to measure', [...QD[k].mes].sort((a, b) => b[2] - a[2]).map(x => row(x)).join(''))}${grp('ok', CKG.slate, QD[k].ok.length, 'good: 80% or more, and no check below 50%', QD[k].ok.map(x => row(x)).join(''))}</section></div>
-    ${left.length > 1 && topTab(ids.length, waitBlock(k, 'quality').n) === 'start' ? `<div class="pf" style="padding:0 40px"><span style="flex:1;font-size:14px;line-height:20px;color:#334551">${left.length} requests: one message ${who.length === 1 ? '' : 'each '}to ${who.length === 1 ? who[0] : who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1]}.</span>${btn(who.length > 1 ? `Review the ${who.length} messages` : 'Review the message', 'qTop')}</div>` : ''}</div>`;
+    ${left.length > 1 ? `<div class="pf" style="padding:0 40px"><span style="flex:1;font-size:14px;line-height:20px;color:#334551">${left.length} requests: one message ${who.length === 1 ? '' : 'each '}to ${who.length === 1 ? who[0] : who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1]}.</span>${btn(who.length > 1 ? `Review the ${who.length} messages` : 'Review the message', 'qTop')}</div>` : ''}</div>`;
   m.ex = false; return h;
 }
 /* ---------- Assets et Views : même mécanique que Data owners et Quality (29/12) ----------
@@ -2073,7 +2068,7 @@ function aStart(k, p, title) {
   const m = S.modal, D = ckS().done; if (!m.top) m.top = aTop(k, p).filter(r => !D[r.key]);
   const l = m.top.filter(r => !D[r.key]);
   const row = ({ key, t, a }) => `<div class="ue-row"><div class="ue-l"><span class="ue-n">${a.n}</span><span class="ue-d">${a.own}</span></div><div class="ue-v"${t === 'dp' ? ' style="color:#334551"' : ''}>${t === 'meta' ? `Missing: ${a.miss.toLowerCase()}` : t === 'drop' ? `Views down ${-a.ch}%` : `Good quality, ${a.q}%`}</div>${t === 'meta' ? '' : `<span class="ue-w">${a.v} views</span>`}<span class="ue-a"><span class="ue-e" data-a="aOne" data-v="${key}">${{ meta: 'Request the field', drop: 'Ask what changed', dp: 'Suggest a data product' }[t]}</span></span></div>`;
-  return { l: topTab(l.length, waitBlock(k, p).n) === 'start' ? l : [], h: topBox(k, p, l.length, l.map(row).join(''), title, p === 'views' ? 'cko-sq' : '') };
+  return { l, h: topBox(k, p, l.length, l.map(row).join(''), title, p === 'views' ? 'cko-sq' : '') };
 }
 function aFoot(l) {
   const who = [...new Set(l.map(r => r.a.own))]; if (l.length < 2) return '';
@@ -2831,7 +2826,7 @@ const A = {
   aOne(v) { const r = S.modal.top.find(r => r.key === v); if (r) reqOpen([aItem(r)], S.modal); },
   aTopAll() { reqOpen(S.modal.top.filter(r => !ckS().done[r.key]).map(aItem), S.modal); },
   vMore() { S.modal.more = !S.modal.more; render(); },
-  topPick(v) { S.modal.tab = v; render(); },
+  waitTog() { const m = S.modal; m.wt = !m.wt; m.wx = m.wt; render(); m.wx = false; },
   waitAll() { S.modal.all = !S.modal.all; render(); },
   ownFind() { const m = S.modal; S.modal = { k: 'owners', sub: 'find', seen: true, up: m }; m.y = document.querySelector('.ckq-b').scrollTop; render(); document.querySelector('.ckq-b').scrollTop = 0; },
   ownUp() { const m = S.modal.up; S.modal = { ...m, ex: false }; render(); document.querySelector('.ckq-b').scrollTop = m.y || 0; },
