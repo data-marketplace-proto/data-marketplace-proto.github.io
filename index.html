@@ -1806,10 +1806,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cko-i{display:grid;grid-template-columns:minmax(0,1fr) 280px;column-gap:24px;padding:12px 0;border-bottom:1px solid #CCD4DA;font-size:14px;line-height:20px}
 
 .cko-st .ue-row{align-items:center}.cko-st .ue-l{width:400px}.cko-st .ue-n{font-size:16px;line-height:24px}.cko-st .ue-d{font-size:14px;line-height:20px}.cko-st .ue-v{color:#BC5921}.cko-st .ue-e{font-weight:400}
-.ow-p,.ow-h{display:grid;grid-template-columns:32px minmax(0,1fr) 208px 160px 168px 24px;column-gap:16px;align-items:center;font-size:14px;line-height:20px;padding:0 16px}
+.ow-p,.ow-h{display:grid;grid-template-columns:32px minmax(0,1fr) 256px 224px 24px;column-gap:16px;align-items:center;font-size:14px;line-height:20px;padding:0 16px}
 .ow-h{font-weight:700;padding-bottom:8px;margin-top:16px}.ow-p{border-top:1px solid #CCD4DA;min-height:64px;cursor:pointer;color:#334551}.ow-p:hover{background:#EEF2F6}.ow-p>b{font-size:16px;line-height:24px;color:#171D21}.ow-u{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .ow-g{overflow:hidden}.ow-g.ckqe{animation:ckqex .3s cubic-bezier(.2,0,0,1)}
-.ow-a{display:grid;grid-template-columns:40px minmax(0,1fr) 160px 44px 144px;column-gap:16px;align-items:center;min-height:72px;box-sizing:border-box;padding:12px 16px;font-size:14px;line-height:20px;color:#334551}
+.ow-a{display:grid;grid-template-columns:40px minmax(0,1fr) 160px 44px 184px;column-gap:16px;align-items:center;min-height:72px;box-sizing:border-box;padding:12px 16px;font-size:14px;line-height:20px;color:#334551}
 .ow-a .n{min-width:0}.ow-a .n>b{display:block;font-size:16px;line-height:24px;color:#171D21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ow-a .m{display:flex;align-items:center;white-space:nowrap;color:#60798B}.ow-a .m>span+span{border-left:1px solid #CCD4DA;margin-left:8px;padding-left:8px}
 .ow-a .thumb{width:40px;height:40px}.ow-a .ph4{display:block;position:relative;width:40px;height:40px}.ow-a .fdp{display:block;transform:scale(.625);transform-origin:0 0}
 .ow-a .mt{display:flex;flex-direction:column;gap:8px;white-space:nowrap}.ow-f{color:#334551;border-color:#60798B;white-space:nowrap}
@@ -1841,14 +1841,13 @@ function ownersPanel() {
     const nrow = x => { const s = OSUG[x[0]], to = C.done['own|' + x[0]], p = to || s[0]; return `<div class="cko-n"><span style="min-width:0"><b>${x[0]}</b><span class="cko-g">${x[2]} views in 30 days</span></span><span class="cko-w">${av(p, 32)}<span><b>${p}</b><span class="cko-g">${to ? 'Free to accept or decline' : `Already owns ${s[1]}`}</span></span></span><span class="cko-a">${to ? okSent('own|' + x[0], 'Waiting for an answer') : `<span class="cko-l" data-a="ownPick" data-v="${x[0]}">Someone else</span><span class="ck-b" data-a="ownAsk" data-v="${x[0]}|${p}">Offer the role</span>${m.pick === x[0] ? pick(x) : ''}`}</span></div>`; };
     return wrap(`${no.length} dataset${no.length > 1 ? 's' : ''} without a data owner`, d.n, m.from ? arrow('quality', 'back') : m.up ? arrow('ownUp', '') : '', `<section><div class="ckq-s" style="margin-bottom:16px">The most viewed first, each with a suggested person. They can accept or decline.</div>${no.map(nrow).join('')}${line}</section>`);
   }
-  /* suggestions : trois au plus, figées à l'ouverture pour que rien ne bouge pendant qu'on agit */
+  /* Start here : le seul endroit du panneau avec des actions. Datasets sans data owner et demandes sans réponse, cinq au plus, figés à l'ouverture pour que rien ne bouge pendant qu'on agit */
   if (!m.sg) {
     const s = [];
     if (no.some(x => !C.done['own|' + x[0]])) s.push(['no']);
     (OACC[k] || []).forEach(a => { if (!C.done[k + 'acc']) s.push(['acc', a[0]]); });
     fuList(k).filter(f => f.m.st === 'rem').forEach(f => s.push(['rem', f.key]));
-    all.map(o => [o.p, oWait(k, o.p).filter(w => w.q && !w.sent).length]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).forEach(x => s.push(['qual', x[0]]));
-    m.sg = s.slice(0, 3);
+    m.sg = s.slice(0, 5);
   }
   const two = l => l.length > 2 ? `${l[0]}, ${l[1]} and ${l.length - 2} other${l.length > 3 ? 's' : ''}` : l.join(' and ');
   const sug = ([t, v]) => {
@@ -1856,21 +1855,20 @@ function ownersPanel() {
     if (t === 'no') { const l = no.filter(x => !C.done['own|' + x[0]]), u = l.length ? l : no, n = u.length; b = `${n} dataset${n > 1 ? 's' : ''} without a data owner`; s = two(u.map(x => x[0])); w = vw(u.map(x => x[2])); a = l.length ? lk('Find a data owner', 'ownFind') : okSent(no.map(x => 'own|' + x[0]).join(), 'Waiting for an answer'); }
     if (t === 'acc') { const x = OACC[k].find(y => y[0] === v); b = `Access request to ${x[1]}`; s = v; w = `No answer for ${x[2]} days`; a = C.done[k + 'acc'] ? okSent(k + 'acc') : lk('Send a reminder', 'ownAcc'); }
     if (t === 'rem') { const x = L[v], i = x.it.find(i => i.key === v); b = `Quality ${i.t === 'mes' ? 'measurement' : 'fix'} for ${i.n}`; s = x.to; w = x.st === 'rem' ? `No answer for ${x.days} days` : ''; a = x.st === 'rem' ? lk('Write again', 'fuAgain', v) : okSent(v); }
-    if (t === 'qual') { const q = oWait(k, v).filter(y => y.q), n = q.length; b = `${n} datasets to ${q.every(y => y.t === 'mes') ? 'measure' : 'measure or fix'}`; s = v; w = vw(q.map(y => y.q.x[2])); a = q.some(y => !y.sent) ? lk('Send a message', 'ownMsg', v) : okSent(q.map(y => y.q.id).join()); }
     return `<div class="ue-row"><div class="ue-l"><span class="ue-n">${b}</span><span class="ue-d">${s}</span></div><div class="ue-v">${w}</div>${a}</div>`;
   };
   /* la liste : une ligne par personne, son suivi dessus, ses assets dedans */
-  const fuTx = f => f.m.st === 'rem' ? `<b style="color:#BC5921">No answer for ${f.m.days} days</b>` : f.m.st === 'done' ? `<b style="color:#008836">Done on ${f.m.d2}</b>` : `Asked on ${f.m.date}`;
+  const fuTx = f => f.m.st === 'rem' ? `Asked on ${f.m.date}, no answer` : f.m.st === 'done' ? `Done on ${f.m.d2}` : `Asked on ${f.m.date}`;
   const asOf = p => [...['mes', 'fix', 'ok'].flatMap(t => QD[k][t].map((x, i) => ({ n: x[0], v: x[2], x, own: x[1], key: k + '|' + t + '|' + i }))).filter(a => a.own === p), ...(ODPN[k][p] || []).map(x => ({ n: x[0], v: x[1], dp: 1, key: (OACC[k] || []).some(a => a[1] === x[0]) ? k + 'acc' : '' }))].map(a => ({ ...a, f: L[a.key] })).sort((a, b) => !!b.f - !!a.f || b.v - a.v);
   const prow = o => {
-    const on = m.g === o.p, l = asOf(o.p), fx = l.filter(a => a.key.includes('|fix|')).length, ms_ = l.filter(a => a.key.includes('|mes|')).length, fu = fuList(k).filter(f => f.m.to === o.p), one = fu.find(f => f.m.st !== 'done') || fu[0], w = oWait(k, o.p).filter(x => !x.sent), dp = l.filter(a => a.dp).length, ds = o.n - dp;
-    const arow = a => { const [mt, g] = oMat(k, a), q = a.dp ? null : a.x[3], lo = !a.dp && a.x[5] && (q < QMIN || a.x[5] < QLOW) ? `<span style="color:#BC5921">${a.x[4]} ${a.x[5]}%</span>` : ''; return `<div class="ow-a">${a.dp ? marThumb(BANS[a.v % BANS.length]) : `<span class="thumb tb">${fi('tbl20')}</span>`}<div class="n"><b>${a.n}</b><div class="m"><span>${a.dp ? 'Data product' : 'Dataset / table'}</span><span>${a.v} views</span>${lo}</div></div><div class="mt"><span>${mt}</span>${fga(g)}</div>${qChip(q)}<span style="text-align:right">${a.f ? `<span class="cko-l ow-f" data-a="ckSee" data-v="${a.key}">${fuTx({ m: a.f })}</span>` : ''}</span></div>`; };
-    const head = `<div class="ow-p" data-a="ownOpen" data-v="${o.p}">${av(o.p, 32)}<b>${o.p}</b><span>${ds} dataset${ds > 1 ? 's' : ''}${dp ? `, ${dp} data product${dp > 1 ? 's' : ''}` : ''}</span><span>${[fx && `${fx} to fix`, ms_ && `${ms_} to measure`].filter(Boolean).join(', ') || 'All good'}</span><span class="ow-u">${one ? fuTx(one) : ''}${(C.news[k] || {})[o.p] ? '<i class="ck-dot"></i>' : ''}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>`;
-    return !on ? head : `<div class="ow-o">${head}<div class="ow-g${m.ex ? ' ckqe' : ''}">${l.slice(0, 5).map(arow).join('')}<div class="ow-z">${ckL(`See the ${nAs(o.n)}`, 'next', `The assets of ${o.p}`)}${w.length ? `<span class="ck-b" data-a="ownMsg" data-v="${o.p}">Send a message</span>` : ''}</div></div></div>`;
+    const on = m.g === o.p, l = asOf(o.p), one = fuList(k).find(f => f.m.to === o.p && f.m.st !== 'done'), dp = l.filter(a => a.dp).length, ds = o.n - dp;
+    const arow = a => { const [mt, g] = oMat(k, a), q = a.dp ? null : a.x[3]; return `<div class="ow-a">${a.dp ? marThumb(BANS[a.v % BANS.length]) : `<span class="thumb tb">${fi('tbl20')}</span>`}<div class="n"><b>${a.n}</b><div class="m"><span>${a.dp ? 'Data product' : 'Dataset / table'}</span><span>${a.v} views</span></div></div><div class="mt"><span>${mt}</span>${fga(g)}</div>${qChip(q)}<span style="text-align:right">${a.f ? `<span class="cko-l ow-f" data-a="ckSee" data-v="${a.key}">${fuTx({ m: a.f })}</span>` : ''}</span></div>`; };
+    const head = `<div class="ow-p" data-a="ownOpen" data-v="${o.p}">${av(o.p, 32)}<b>${o.p}</b><span>${ds} dataset${ds > 1 ? 's' : ''}${dp ? `, ${dp} data product${dp > 1 ? 's' : ''}` : ''}</span><span>${one ? fuTx(one) : ''}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>`;
+    return !on ? head : `<div class="ow-o">${head}<div class="ow-g${m.ex ? ' ckqe' : ''}">${l.slice(0, 5).map(arow).join('')}<div class="ow-z">${ckL(`See the ${nAs(o.n)}`, 'next', `The assets of ${o.p}`)}</div></div></div>`;
   };
   const h = wrap('Data owners', d.n, '', `<div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${d.ow[0]}</b>of ${tot} assets assigned</div>${ckBar([[d.ow[0], CKG.slate], [d.ow[2], CKG.or]])}${ckLg([[d.ow[0], CKG.slate, `with ${d.ow[1]} data owners`], [d.ow[2], CKG.or, 'without']].filter(x => x[0]), 1)}</div>
       ${m.sg.length ? `<div class="ue-cat start cko-st"><div class="ue-ch">${ms('flag', 20, '#BC5921')}Start here<span class="r">Based on views and waiting time</span></div>${m.sg.map(sug).join('')}</div>` : ''}
-      <section><h3>${all.length} data owners in your domain</h3><div class="ow-h"><span></span><span>Data owner</span><span>Assets</span><span>Quality</span><span>Your last request</span><span></span></div>${all.map(prow).join('')}${line}</section>`);
+      <section><h3>${all.length} data owners in your domain</h3><div class="ow-h"><span></span><span>Data owner</span><span>Assets</span><span>Request in progress</span><span></span></div>${all.map(prow).join('')}${line}</section>`);
   m.ex = false; return h;
 }
 app.addEventListener('input', e => { if (e.target.id === 'ckoq') { const v = e.target.value.trim().toLowerCase(); document.querySelectorAll('.cko-o').forEach(o => o.style.display = o.dataset.n.includes(v) ? '' : 'none'); } });
@@ -1932,7 +1930,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* demandes déjà parties avant aujourd'hui, pour montrer les trois états */
 const FUS = { gas: [['mes', 'Feedstock deliveries', 'Dec 10', 19, 'rem', 'Dec 17'], ['fix', 'Digestate volumes', 'Dec 23', 6, 'wait'], ['ok', 'Biomethane prices', 'Dec 8', 21, 'done', 'Dec 28']] };
 function fuSeed(C) {
-  C.log = {}; C.news = { gas: { 'Karim Benali': 1, 'Marc Dubois': 1 } };
+  C.log = {}; C.news = { gas: { 'Karim Benali': 1 } };
   Object.entries(FUS).forEach(([k, l]) => l.forEach(([t, n, d, days, st, d2]) => {
     const i = QD[k][t].findIndex(x => x[0] === n), x = QD[k][t][i], key = k + '|' + t + '|' + i, it = [{ key, to: x[1], t: t === 'ok' ? 'mes' : t, n, v: x[2], s: t === 'ok' ? null : x[3], c: x[4], cv: x[5], end: t === 'ok' ? x[3] : 0, q: t === 'ok' ? null : { id: key, t, i, x, own: x[1] } }];
     C.log[key] = { to: x[1], it, txt: rText(x[1], it), date: d, days, st, d2 }; if (t !== 'ok') C.done[key] = 1;
@@ -2725,7 +2723,7 @@ const A = {
   ckRev() { const C = ckS(); C.rev = !C.rev; render(); },
   next(v) { toast((v || 'This page') + ' comes next in the prototype.'); },
   quality(v) { S.toast = null; S.modal = v === 'back' ? { ...S.modal.from, ex: false } : { k: 'quality' }; render(); },
-  owners(v) { S.toast = null; S.modal = v === 'quality' ? { k: 'owners', sub: 'find', seen: true, from: S.modal } : v === 'find' ? { k: 'owners', sub: 'find' } : { k: 'owners' }; render(); const b = document.querySelector('.ckq-b'); if (b) b.scrollTop = 0; },
+  owners(v) { S.toast = null; if (!v) ckS().news[ckS().dom] = {}; S.modal = v === 'quality' ? { k: 'owners', sub: 'find', seen: true, from: S.modal } : v === 'find' ? { k: 'owners', sub: 'find' } : { k: 'owners' }; render(); const b = document.querySelector('.ckq-b'); if (b) b.scrollTop = 0; },
   ownOpen(v) { const m = S.modal; m.ex = m.g !== v; m.g = m.g === v ? null : v; const N = ckS().news[ckS().dom]; if (N && m.g) delete N[v]; render(); },
   ownPick(v) { const m = S.modal; m.pick = m.pick === v ? null : v; render(); const i = document.getElementById('ckoq'); if (i) i.focus({ preventScroll: true }); },
   ownAsk(v) { const [d, p] = v.split('|'), g = OSUG[d]; S.modal.pick = null; reqOpen([{ key: 'own|' + d, to: p, t: 'role', n: d, v: (QD[ckS().dom].mes.find(x => x[0] === d) || [])[2], why: g[0] === p ? g[1] : '' }], S.modal); },
