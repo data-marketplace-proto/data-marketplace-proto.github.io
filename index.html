@@ -1745,7 +1745,7 @@ const DOM = {
     ask: [['acc', 1, 'access request without an answer', 'Owned by Marc Dubois. <strong style="color:#B4530A">1 person is waiting.</strong>', 'Send a reminder', 'Reminder sent to Marc Dubois'], ['new', 1, 'requested dataset that does not exist', '<strong>Hydrogen storage</strong>. 3 people.', 'Decide', ''], ['qa', 2, 'questions about your assets', '<strong>Biogas prices</strong> and 1 other asset.', 'Follow the answers', 'link']],
     dps: [['Biogas prices by region', 'Started 3 weeks ago by Marc Dubois.'], ['Certificates of origin in Europe', 'Started 10 days ago by Sofia Haddad.'], ['Biomethane injections by site', 'Started 4 days ago by Karim Benali.']], dpN: 4 },
   sto: { n: 'Gas storage', assets: [8, 12, 2, 1], ow: [22, 3, 1], q: [8, 2, 10], v: ['620', '+4%', 11, '+2'], pts: '0,14 25,12 50,13 75,9 100,12 125,8 150,9 175,6 200,7',
-    det: [['mes', 2, 'most viewed datasets, quality unknown', '210 views in 30 days. Owned by Nadia Morel.', 'Request a measurement', 'Request sent to Nadia Morel'], ['own', 1, 'dataset without a data owner', '<b>Storage tariffs</b>. Not visible in the catalog.', 'Find a data owner', '']], detN: 3,
+    det: [['mes', 2, 'most viewed datasets, quality unknown', '210 views in 30 days. Owned by Nadia Morel.', 'Request a measurement', 'Request sent to Nadia Morel'], ['fix', 2, 'most viewed datasets with quality to fix', '75 views in 30 days. 2 data owners.', 'Request a fix', 'Request sent to 2 data owners'], ['own', 1, 'dataset without a data owner', '<b>Storage tariffs</b>. Not visible in the catalog.', 'Find a data owner', '']], detN: 3,
     ask: [['new', 1, 'requested dataset that does not exist', '<strong>Hourly withdrawals</strong>. 2 people.', 'Decide', '']], dps: [['Storage levels in Europe', 'Started 2 weeks ago by Nadia Morel.']], dpN: 1 },
   bio: { n: 'Biomass', assets: [5, 6, 1, 0], ow: [12, 2, 0], q: [5, 0, 6], v: ['190', '+1%', 4, '+1'], pts: '0,12 30,13 60,10 90,11 120,9 150,10 200,8',
     det: [['mes', 1, 'most viewed dataset, quality unknown', '80 views in 30 days. Owned by Paul Girard.', 'Request a measurement', 'Request sent to Paul Girard']], detN: 1, ask: [], dps: [], dpN: 0 }
@@ -1767,7 +1767,7 @@ function cockpit() {
   const C = ckS(), k = C.dom, d = DOM[k], sum = a => a.reduce((x, y) => x + y, 0);
   const kp = (t, tip, big, lab, mid, l, a) => `<div class="ck-k"><div class="ck-kb"><div class="ck-kt">${t}${tip}</div><div class="ck-kn"><b>${big}</b>${lab}</div>${mid}</div><div class="ck-kf">${ckL(l, a)}</div></div>`;
   const A4 = [[d.assets[0], CKG.sand, 'Sandbox'], [d.assets[1], CKG.reg, 'Registered'], [d.assets[2], CKG.dp, 'Data products'], [d.assets[3], CKG.best, 'Best-in-class']];
-  const O2 = [[d.ow[0], CKG.slate, `with ${d.ow[1]} data owners`], [d.ow[2], CKG.or, 'without']], Q3 = [[d.q[0], CKG.slate, 'good'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'to measure']];
+  const O2 = [[d.ow[0], CKG.slate, `with ${d.ow[1]} data owners`], [d.ow[2], CKG.or, 'without']], Q3 = [[d.q[0], CKG.slate, 'with nothing to fix'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'never measured']];
   const line = ([id, n, t, s, b, ok]) => `<div class="ck-l"><b>${n}</b><div><b>${t}</b><p>${s}</p><div class="a">${ok === 'link' ? ckL(b, 'next', 'The list of questions') : C.done[k + id] ? okSent(id === 'acc' ? k + 'acc' : id === 'own' ? QD[k].mes.concat(QD[k].fix).filter(x => !x[1]).map(x => 'own|' + x[0]).join() : [...Array(n).keys()].map(i => k + '|' + id + '|' + i).join(), esc(C.done[k + id])) : `<span class="ck-b" data-a="ckDo" data-v="${k}|${id}">${b}</span>`}</div></div></div>`;
   const col = (ic, t, n, lab, rows, more) => `<div class="ck-c"><div class="ck-ch"><span>${ms(ic, 20, '#0B4F91')}</span>${t}</div>${n == null ? '<div style="height:16px"></div>' : `<div class="ck-kn" style="margin:12px 0 16px"><b>${n}</b><span style="font-size:14px">${lab}</span></div>`}${rows}${more ? `<div style="border-top:1px solid #EBEEF1;padding-top:16px">${more}</div>` : ''}</div>`;
   const rl = (t, c, b, s, l) => `<div class="ck-rl"><div><b>${t}</b><p><i style="width:8px;height:8px;border-radius:50%;background:${c}"></i><span><b style="font-size:14px;line-height:20px">${b}</b>: ${s}</span></p></div>${ckL(l, 'next', 'This action')}</div>`;
@@ -1777,7 +1777,7 @@ function cockpit() {
     <div class="ck-kp">
       ${kp('Assets', ckTip(RTIP.mat), sum(d.assets), 'datasets and data products', ckBar(A4) + ckLg(A4) + fuLine(k, 'assets'), `See the ${sum(d.assets)} assets`, 'assets')}
       ${kp('Data owners', '', d.ow[0], `of ${sum(d.assets)} assets assigned`, ckBar(O2) + ckLg(O2, 1) + fuLine(k, 'owners'), 'See data owners', 'owners')}
-      ${kp('Quality', ckTip(RTIP.q), d.q[0] + d.q[1], `of ${sum(d.q)} datasets measured`, ckBar(Q3) + ckLg(Q3, 1) + fuLine(k, 'quality'), 'See quality', 'quality')}
+      ${kp('Quality', ckTip(RTIP.q), d.q[0] + d.q[1], `of ${sum(d.q)} datasets measured`, ckBar(Q3) + ckLg(Q3.slice(1).filter(x => x[0]), 1) + fuLine(k, 'quality'), 'See quality', 'quality')}
       ${kp('Views in 30 days', ckTip('<div class="rtt">How many times a page of your assets was opened in the marketplace.</div><div>Using your data in other tools is not counted.</div>'), vTot(k).v.toLocaleString('en-US'), `views <strong style="color:#171D21">${vTot(k).ch}</strong>`, `<svg viewBox="0 0 200 20" preserveAspectRatio="none" style="width:100%;height:16px;display:block"><polyline points="${d.pts}" fill="none" stroke="#5F7688" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><div class="ck-lg r"><span><b>${d.v[2]}</b>new users</span><b>${d.v[3]}</b></div>${fuLine(k, 'views')}`, 'See views', 'views')}
     </div></div>
   <div class="ck-body">
@@ -1811,7 +1811,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ow-h{font-weight:700;padding-bottom:8px;margin-top:16px}.ow-p{border-top:1px solid #CCD4DA;min-height:72px;cursor:pointer;color:#334551}.ow-p:hover{background:#EEF2F6}.ow-p>.ms:last-child{justify-self:end}.ow-p b{display:block;font-size:16px;line-height:24px;color:#171D21}.ow-u{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .ow-g{overflow:hidden}.ow-g.ckqe{animation:ckqex .3s cubic-bezier(.2,0,0,1)}
 .ow-a{display:grid;grid-template-columns:40px minmax(0,1fr) 208px 96px 136px;column-gap:16px;align-items:center;min-height:72px;box-sizing:border-box;padding:12px 16px;font-size:14px;line-height:20px;color:#334551}
-.cko-wt .ue-v{color:#334551}.cko-wt .ue-ch .ck-ct{background:#fff;border:1px solid #CCD4DA}.cko-tw{display:flex;flex-direction:column;gap:24px}
+.cko-q3 .ue-l{width:480px}.cko-wt .ue-v{color:#334551}.cko-wt .ue-ch .ck-ct{background:#fff;border:1px solid #CCD4DA}.cko-tw{display:flex;flex-direction:column;gap:24px}
 .ow-mg{display:flex;flex-direction:column;gap:8px}.ow-mg .ck-lg{font-size:12px;line-height:16px;column-gap:8px;white-space:nowrap}.ow-mg .ck-lg b{display:inline;font-size:12px;line-height:16px}.ow-a .n{min-width:0}.ow-a .n>b{display:block;font-size:16px;line-height:24px;color:#171D21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ow-a .m{display:flex;align-items:center;white-space:nowrap;color:#60798B}.ow-a .m>span+span{border-left:1px solid #CCD4DA;margin-left:8px;padding-left:8px}
 .ow-a .thumb{width:40px;height:40px}.ow-a .ph4{display:block;position:relative;width:40px;height:40px}.ow-a .fdp{display:block;transform:scale(.625);transform-origin:0 0}
 .ow-a .mt{display:flex;flex-direction:column;gap:8px;white-space:nowrap}.ow-f{color:#334551;border-color:#60798B;white-space:nowrap}
@@ -2017,22 +2017,15 @@ const qChip = v => v == null ? '<span class="fq" style="background:#EBEEF1;color
 const qCell = (v, c, cv) => `<span class="ckqq">${qChip(v)}${v == null ? 'Never measured' : `<span style="display:block">Overall score${c ? `<span class="${cv < QLOW ? 'ckq-lo' : 'cko-g'}" style="display:block">Lowest: ${c} ${cv}%</span>` : ''}</span>`}</span>`;
 const vCell = v => v ? `<span>${v}</span>` : '<span class="cko-g">Not visible</span>';
 function qualityPanel() {
-  const m = S.modal, C = ckS(), k = C.dom, d = DOM[k], tot = d.q.reduce((a, b) => a + b, 0), L = ckLog(), all = qAll(k), byId = id => all.find(q => q.id === id);
-  /* Start here, figé à l'ouverture : d'abord les demandes sans réponse, puis les 5 plus consultés à corriger ou à mesurer. Sans data owner, l'action est dans Data owners. */
-  if (!m.top) { m.rem = fuList(k).filter(f => f.m.st === 'rem' && ['mes', 'fix'].includes(f.i.t)).map(f => f.key); m.top = all.filter(q => q.own && q.x[2] && !qSent(q)).slice(0, 5).map(q => q.id); }
-  const why = q => q.t === 'mes' ? 'Never measured' : `Score ${q.x[3]}%, ${q.x[4]} ${q.x[5]}%`;
-  const act = q => { const g = L[q.id]; return m.rem.includes(q.id) && g.st === 'rem' ? `<span class="ue-e" data-a="fuAgain" data-v="${q.id}">Write again</span>` : qSent(q) ? okSent(q.id) : `<span class="ue-e" data-a="qOne" data-v="${q.id}">${q.t === 'fix' ? 'Request a fix' : 'Request a measurement'}</span>`; };
-  const srow = q => { const g = L[q.id], w = m.rem.includes(q.id) && g.st === 'rem'; return `<div class="ue-row"><div class="ue-l"><span class="ue-n">${q.x[0]}</span><span class="ue-d">${q.own}</span></div><div class="ue-v">${w ? `No answer for ${g.days} days` : why(q)}</div><span class="ue-w">${q.x[2]} views</span><span class="ue-a">${act(q)}</span></div>`; };
-  /* la liste : tous les datasets du domaine, pour consulter */
-  const row = x => `<div class="ckq-r"><span class="n"><b>${x[0]}</b><span>${x[1] || 'No data owner'}</span></span>${qCell(x[3], x[4], x[5])}${vCell(x[2])}</div>`;
-  const grp = (id, c, n, t, rows) => { if (!n) return ''; const on = m.g === id, ex = on && m.ex; return `<div class="${on ? 'ow-o qg-o' : 'qg'}"><div class="ckq-gh" data-a="qGrp" data-v="${id}"><i style="background:${c}"></i><b>${n}</b><span>${t}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>${on ? `<div class="ow-g${ex ? ' ckqe' : ''}"><div class="ckq-r qg-h"><span>Dataset</span><span>Quality</span><span>Views in 30 days</span></div>${rows}</div>` : ''}</div>`; };
-  const ids = [...m.rem.filter(id => L[id].st === 'rem'), ...m.top.filter(id => !qSent(byId(id)))], left = m.top.map(byId).filter(q => !qSent(q)), who = [...new Set(left.map(q => q.own))], slide = !m.seen; m.seen = true;
-  const h = `<div class="scrim2" data-a="qClose"></div><div class="spanel ckq${slide ? ' in' : ''}"><div class="ph" style="padding:16px 40px"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="t">Quality</span><span class="s">${d.n}</span></div><span data-a="qClose" style="cursor:pointer;display:flex">${ms('close', 24, '#171D21')}</span></div>
-    <div class="ckq-b" data-keep><div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${d.q[0] + d.q[1]}</b>of ${tot} datasets measured</div>${ckBar([[d.q[0], CKG.slate], [d.q[1], CKG.or], [d.q[2], CKG.grey]])}${ckLg([[d.q[0], CKG.slate, 'good'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'to measure']].filter(x => x[0]), 1)}</div>
-      ${topBox(k, 'quality', ids.length, ids.map(id => srow(byId(id))).join(''), m.rem.some(id => L[id].st === 'rem') ? 'Requests without an answer, then the most viewed in 30 days' : 'The most viewed in 30 days', 'cko-sq')}
-      <section><h3 style="margin-bottom:16px">${tot} datasets in your domain</h3>${grp('fix', CKG.or, QD[k].fix.length, 'to fix: overall score below 80%, or one check below 50%', [...QD[k].fix].sort((a, b) => b[2] - a[2]).map(x => row(x)).join(''))}${grp('mes', CKG.grey, QD[k].mes.length, 'to measure', [...QD[k].mes].sort((a, b) => b[2] - a[2]).map(x => row(x)).join(''))}${grp('ok', CKG.slate, QD[k].ok.length, 'good: 80% or more, and no check below 50%', QD[k].ok.map(x => row(x)).join(''))}</section></div>
-    ${left.length > 1 ? `<div class="pf" style="padding:0 40px"><span style="flex:1;font-size:14px;line-height:20px;color:#334551">${left.length} requests: one message ${who.length === 1 ? '' : 'each '}to ${who.length === 1 ? who[0] : who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1]}.</span>${btn(who.length > 1 ? `Review the ${who.length} messages` : 'Review the message', 'qTop')}</div>` : ''}</div>`;
-  m.ex = false; return h;
+  const m = S.modal, C = ckS(), k = C.dom, d = DOM[k], tot = d.q.reduce((a, b) => a + b, 0);
+  /* Start here reprend mot pour mot les lignes « Detected on your datasets » du cockpit : mêmes nombres, mêmes datasets. Seul ajout, les demandes restées sans réponse. */
+  const rem = fuList(k).filter(f => f.m.st === 'rem' && FUP.quality.includes(f.i.t)), det = d.det.filter(x => FUP.quality.includes(x[0]) && !C.done[k + x[0]]);
+  const row = (b, s, w, a) => `<div class="ue-row"><div class="ue-l"><span class="ue-n">${b}</span><span class="ue-d">${s}</span></div><div class="ue-v">${w}</div>${a}</div>`;
+  const rows = rem.map(f => row(f.i.n, f.m.to, `No answer for ${f.m.days} days`, `<span class="ue-e" data-a="fuAgain" data-v="${f.key}">Write again</span>`))
+    .concat(det.map(x => row(`${x[1]} ${x[2]}`, QD[k][x[0]].slice(0, x[1]).map(q => q[0]).join(', '), `<span style="color:#334551">${x[3].split('.')[0]}</span>`, `<span class="ue-e" data-a="qDetAsk" data-v="${x[0]}">${x[4]}</span>`)));
+  return ckShell('Quality', d.n, '', `<div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${d.q[0] + d.q[1]}</b>of ${tot} datasets measured</div>${ckBar([[d.q[0], CKG.slate], [d.q[1], CKG.or], [d.q[2], CKG.grey]])}${ckLg([[d.q[0], CKG.slate, 'with nothing to fix'], [d.q[1], CKG.or, 'to fix: score below 80%, or one check below 50%'], [d.q[2], CKG.grey, 'never measured']].filter(x => x[0]), 1)}</div>
+    ${topBox(k, 'quality', rows.length, rows.join(''), '', 'cko-q3')}
+    <div>${ckL(`See the ${tot} datasets`, 'assets', '*')}</div>`);
 }
 /* ---------- Assets et Views : même mécanique que Data owners et Quality (29/12) ----------
    Assets fait remonter les datasets en Sandbox à qui il ne manque qu'un champ. Views, les vues qui chutent, puis les datasets Registered très consultés et de bonne qualité.
@@ -2075,11 +2068,11 @@ function aFoot(l) {
   return `<div class="pf" style="padding:0 40px"><span style="flex:1;font-size:14px;line-height:20px;color:#334551">${l.length} requests: one message ${who.length === 1 ? '' : 'each '}to ${who.length === 1 ? who[0] : who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1]}.</span>${btn(who.length > 1 ? `Review the ${who.length} messages` : 'Review the message', 'aTopAll')}</div>`;
 }
 function assetsPanel() {
-  const m = S.modal, k = ckS().dom, d = DOM[k], all = aAll(k).filter(a => !m.who || a.own === m.who), c = [1, 2, 3, 4].map(g => all.filter(a => a.g === g).length);
+  const m = S.modal, k = ckS().dom, d = DOM[k], all = aAll(k).filter(a => !m.who || (m.who === '*' ? !a.dp : a.own === m.who)), c = [1, 2, 3, 4].map(g => all.filter(a => a.g === g).length);
   const A4 = [[c[0], CKG.sand, 'Sandbox'], [c[1], CKG.reg, 'Registered'], [c[2], CKG.dp, 'Data product' + (c[2] > 1 ? 's' : '')], [c[3], CKG.best, 'Best-in-class']].filter(x => x[0]);
   const top = lab => `<div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${all.length}</b>${lab}</div>${ckBar(A4)}${ckLg(A4, 1)}</div>`;
   /* ouvert depuis un data owner : ses assets seulement, pour consulter */
-  if (m.who) return ckShell(`Assets of ${m.who}`, d.n, 'aBack', `${top('datasets and data products')}<section><div class="ow-o"><div class="ow-a ow-l"><span style="grid-column:1/3">Asset</span><span>Maturity</span><span>Quality</span><span>Views in 30 days</span></div>${all.map(a => `<div class="ow-a">${aName(a, a.dp ? 'Data product' : 'Dataset / table')}${aMat(a)}${qChip(a.q)}${vCell(a.v)}</div>`).join('')}</div></section>`);
+  if (m.who) return ckShell(m.who === '*' ? 'Datasets' : `Assets of ${m.who}`, d.n, 'aBack', `${top(m.who === '*' ? 'datasets' : 'datasets and data products')}<section><div class="ow-o"><div class="ow-a ow-l"><span style="grid-column:1/3">Asset</span><span>Maturity</span><span>Quality</span><span>Views in 30 days</span></div>${all.map(a => `<div class="ow-a">${aName(a, m.who === '*' ? a.own || 'No data owner' : a.dp ? 'Data product' : 'Dataset / table')}${aMat(a)}${qChip(a.q)}${vCell(a.v)}</div>`).join('')}</div></section>`);
   const st = aStart(k, 'assets', 'Only one field missing to become Registered');
   const grp = (g, col, t) => { const l = all.filter(a => a.g === g), on = m.g === 'g' + g, sb = g === 1; if (!l.length) return '';
     return `<div class="${on ? 'ow-o qg-o' : 'qg'}"><div class="ckq-gh" data-a="qGrp" data-v="g${g}"><i style="background:${col}"></i><b>${l.length}</b><span>${t}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>${on ? `<div class="ow-g${m.ex ? ' ckqe' : ''}"><div class="ow-a ow-l as-a"><span style="grid-column:1/3">Asset</span><span>${sb ? 'Missing' : 'Quality'}</span><span>${sb ? '' : 'Views in 30 days'}</span></div>${(sb ? [...l].sort((a, b) => !!ASM[b.n] - !!ASM[a.n]) : l).map(a => `<div class="ow-a as-a">${aName(a, a.own || 'No data owner')}<span>${sb ? a.miss : qChip(a.q)}</span>${sb ? '<span></span>' : vCell(a.v)}</div>`).join('')}</div>` : ''}</div>`; };
@@ -2826,6 +2819,7 @@ const A = {
   aOne(v) { const r = S.modal.top.find(r => r.key === v); if (r) reqOpen([aItem(r)], S.modal); },
   aTopAll() { reqOpen(S.modal.top.filter(r => !ckS().done[r.key]).map(aItem), S.modal); },
   vMore() { S.modal.more = !S.modal.more; render(); },
+  qDetAsk(t) { const k = ckS().dom; reqOpen(qAll(k).filter(q => q.t === t && q.i < qDet(k, t) && !qSent(q)).map(rItem), S.modal); },
   waitTog() { const m = S.modal; m.wt = !m.wt; m.wx = m.wt; render(); m.wx = false; },
   waitAll() { S.modal.all = !S.modal.all; render(); },
   ownFind() { const m = S.modal; S.modal = { k: 'owners', sub: 'find', seen: true, up: m }; m.y = document.querySelector('.ckq-b').scrollTop; render(); document.querySelector('.ckq-b').scrollTop = 0; },
