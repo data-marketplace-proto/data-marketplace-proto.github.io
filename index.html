@@ -318,7 +318,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>.fsb{width:132px;flex:none
 .fsb-me{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 0;font-size:14px;line-height:17px;color:#171D21;text-align:center}
 .fsb-me span:last-child{font-size:13px;line-height:16px;color:#60798B}
 .fsb-av{width:36px;height:36px;border-radius:50%;background:#007BC5;display:flex;align-items:center;justify-content:center}
-.fmd{flex:1;min-width:0;padding:40px 40px 64px 42px;background:linear-gradient(180deg,rgba(0,122,205,.1) 0,rgba(0,122,205,0) 226px),#fff;display:flex;flex-direction:column}
+.fmd{flex:1;min-width:0;padding:40px 40px 64px 40px;background:linear-gradient(180deg,rgba(0,122,205,.1) 0,rgba(0,122,205,0) 226px),#fff;display:flex;flex-direction:column}
 .fmd-h1{font-size:32px;line-height:38px;font-weight:700;color:#171D21;margin:0}
 .fmd-sub{display:flex;gap:16px;align-items:center;margin-top:16px;font-size:15px;line-height:18px;color:#334551}
 .fmd-vs{width:1px;height:20px;background:#CCD4DA}
@@ -1764,7 +1764,7 @@ const ckLg = (a, r) => `<div class="ck-lg${r ? ' r' : ''}">${a.map(([n, c, t]) =
 const ckTip = h => `<span class="tipw" tabindex="0" style="margin-left:4px">${fi('info20')}<span class="tipb rtb" role="tooltip" style="font-weight:400">${h}</span></span>`;
 function cockpit() {
   const C = ckS(), k = C.dom, d = DOM[k], sum = a => a.reduce((x, y) => x + y, 0);
-  const kp = (t, tip, big, lab, mid, l, a) => `<div class="ck-k"><div class="ck-kb"><div class="ck-kt">${t}${tip}</div><div class="ck-kn"><b>${big}</b>${lab}</div>${mid}</div><div class="ck-kf">${ckL(l, a === 'quality' ? 'quality' : 'next', a)}</div></div>`;
+  const kp = (t, tip, big, lab, mid, l, a) => `<div class="ck-k"><div class="ck-kb"><div class="ck-kt">${t}${tip}</div><div class="ck-kn"><b>${big}</b>${lab}</div>${mid}</div><div class="ck-kf">${ckL(l, ['quality', 'owners'].includes(a) ? a : 'next', a)}</div></div>`;
   const A4 = [[d.assets[0], CKG.sand, 'Sandbox'], [d.assets[1], CKG.reg, 'Registered'], [d.assets[2], CKG.dp, 'Data products'], [d.assets[3], CKG.best, 'Best-in-class']];
   const O2 = [[d.ow[0], CKG.slate, `with ${d.ow[1]} data owners`], [d.ow[2], CKG.or, 'without']], Q3 = [[d.q[0], CKG.slate, 'good'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'to measure']];
   const line = ([id, n, t, s, b, ok]) => `<div class="ck-l"><b>${n}</b><div><b>${t}</b><p>${s}</p><div class="a">${ok === 'link' ? ckL(b, 'next', 'The list of questions') : C.done[k + id] ? `<span class="ck-ok">${ms('check', 16, '#60798B')}${esc(C.done[k + id])}</span>` : `<span class="ck-b" data-a="ckDo" data-v="${k}|${id}">${b}</span>`}</div></div></div>`;
@@ -1775,7 +1775,7 @@ function cockpit() {
     ${C.open ? `<div class="ck-dd">${Object.keys(DOM).map(x => `<div class="ck-do${x === k ? ' on' : ''}" data-a="domPick" data-v="${x}"><span>${DOM[x].n}</span><span>${ckPend(x) ? `${ckPend(x)} to handle` : 'Nothing to handle'}</span></div>`).join('')}</div>` : ''}</div>
     <div class="ck-kp">
       ${kp('Assets', ckTip(RTIP.mat), sum(d.assets), 'datasets and data products', ckBar(A4) + ckLg(A4), `See the ${sum(d.assets)} assets`, 'The list of assets')}
-      ${kp('Data owners', '', d.ow[0], `of ${sum(d.assets)} assets assigned`, ckBar(O2) + ckLg(O2, 1), 'See data owners', 'The list of data owners')}
+      ${kp('Data owners', '', d.ow[0], `of ${sum(d.assets)} assets assigned`, ckBar(O2) + ckLg(O2, 1), 'See data owners', 'owners')}
       ${kp('Quality', ckTip(RTIP.q), d.q[0] + d.q[1], `of ${sum(d.q)} datasets measured`, ckBar(Q3) + ckLg(Q3, 1), 'See quality', 'quality')}
       ${kp('Views in 30 days', ckTip('<div class="rtt">How many times a page of your assets was opened in the marketplace.</div><div>Using your data in other tools is not counted.</div>'), d.v[0], `views <strong style="color:#171D21">${d.v[1]}</strong>`, `<svg viewBox="0 0 200 20" preserveAspectRatio="none" style="width:100%;height:16px;display:block"><polyline points="${d.pts}" fill="none" stroke="#5F7688" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><div class="ck-lg r"><span><b>${d.v[2]}</b>new users</span><b>${d.v[3]}</b></div>`, 'See views', 'The views page')}
     </div></div>
@@ -1790,6 +1790,47 @@ function cockpit() {
       <div><div style="padding:32px 32px 16px"><b style="font-size:20px;line-height:28px">3 topics to watch</b><div style="font-size:14px;line-height:20px;color:#334551">The 8 other topics are on track.</div></div>${rl('Publish the dataset Connection costs', '#C03A1B', 'No one in charge', 'it has no data owner yet', 'Appoint')}${rl('Create the data product Biogas prices by region', '#C03A1B', 'Blocked', 'the column definitions are missing', 'Remind the data product owner')}${rl('Measure the quality of the 9 Biomethane assets', CKG.or, 'Late', '4 assets measured out of 9, 7 expected', 'Request the checks')}</div></div></section>` : ''}
   </div></main>`;
 }
+/* ---------- Data owners : panneau du domaine, ouvert depuis la carte (29/12) ----------
+   1. les datasets sans data owner ; 2. les personnes chez qui quelque chose attend ; 3. les autres, repliées. */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cko-n{border-top:1px solid #CCD4DA;display:grid;grid-template-columns:minmax(0,1fr) 336px 232px;column-gap:24px;align-items:center;min-height:72px;box-sizing:border-box;padding:12px 0;font-size:14px;line-height:20px}
+.cko-n b,.cko-p b{display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cko-g{color:#60798B}
+.cko-w{display:flex;gap:12px;align-items:center;min-width:0}.cko-w>span:last-child{min-width:0}.cko-w b{font-size:14px;line-height:20px}.cko-w .cko-g{white-space:nowrap}
+.cko-a{position:relative;display:flex;gap:16px;align-items:center;justify-content:flex-end;white-space:nowrap}.cko-l{color:#007BC5;cursor:pointer;border-bottom:1px solid #007BC5}.cko-l:hover{color:#005A93}
+.cko-dd{position:absolute;right:0;top:40px;width:360px;background:#fff;border:1px solid #CCD4DA;box-shadow:0 4px 12px rgba(23,29,33,.12);z-index:5;padding:8px 0;text-align:left}
+.cko-dd input{width:calc(100% - 32px);margin:8px 16px;height:40px;box-sizing:border-box;padding:0 16px;border:1px solid #60798B;border-radius:0;font:400 16px/24px Lato,sans-serif;color:#171D21;outline-color:#007BC5}
+.cko-o{display:flex;gap:12px;align-items:center;padding:8px 16px;cursor:pointer}.cko-o:hover{background:#EEF2F6}
+.cko-p{border-top:1px solid #CCD4DA;display:grid;grid-template-columns:32px minmax(0,1fr) 296px 136px 24px;column-gap:16px;align-items:center;min-height:72px;box-sizing:border-box;padding:12px 0;font-size:14px;line-height:20px;cursor:pointer}.cko-p:hover{background:#EEF2F6}
+.cko-d{overflow:hidden;padding:0 0 0 48px}.cko-d.ckqe{animation:ckqex .3s cubic-bezier(.2,0,0,1)}.cko-d>div{background:#F5F8FD;padding:8px 24px 16px;margin-bottom:16px}
+.cko-i{display:grid;grid-template-columns:minmax(0,1fr) 280px;column-gap:24px;padding:12px 0;border-bottom:1px solid #CCD4DA;font-size:14px;line-height:20px}
+</style>`);
+/* data products par personne, en plus des datasets de QD ; accès demandé, toujours sur un data product */
+const ODP = { gas: { 'Marc Dubois': 3, 'Karim Benali': 2, 'Sofia Haddad': 1 }, sto: { 'Nadia Morel': 2, 'Claire Fontaine': 1 }, bio: { 'Paul Girard': 1 } };
+const OACC = { gas: [['Marc Dubois', 'Biogas prices', 9]] };
+/* suggestion : la personne qui a déjà le dataset le plus proche dans le domaine */
+const OSUG = { 'Methanation sites': ['Sofia Haddad', 'Biomethane plant capacity'], 'Connection requests': ['Nadia Morel', 'Injection tariffs'], 'Connection costs': ['Nadia Morel', 'Injection tariffs'], 'Digester temperatures': ['Marc Dubois', 'Biogas plant outages'], 'Storage tariffs': ['Claire Fontaine', 'Storage contracts'] };
+const oAll = k => { const m = {}; [...QD[k].mes, ...QD[k].fix, ...QD[k].ok].forEach(x => { if (x[1]) m[x[1]] = (m[x[1]] || 0) + 1; }); Object.entries(ODP[k]).forEach(([p, n]) => m[p] = (m[p] || 0) + n); return Object.entries(m).map(([p, n]) => ({ p, n })).sort((a, b) => b.n - a.n); };
+/* ce qui attend chez quelqu'un : un accès sans réponse, puis ses datasets parmi les 5 à traiter en premier de Quality */
+const oWait = (k, p) => (OACC[k] || []).filter(a => a[0] === p).map(a => ({ t: 'acc', n: a[1], s: `Access request, no answer for ${a[2]} days`, sent: !!ckS().done[k + 'acc'] })).concat(qAll(k).slice(0, 5).filter(q => q.own === p).map(q => ({ t: q.t, q, n: q.x[0], s: q.t === 'fix' ? `Quality to fix: ${q.x[3]}%` : 'Quality to measure', sent: qSent(q) })));
+const oSum = w => { const c = t => w.filter(x => x.t === t).length, a = c('acc'), f = c('fix'), m = c('mes'); return [a && `${a} access request${a > 1 ? 's' : ''}`, f && `${f} dataset${f > 1 ? 's' : ''} to fix`, m && `${m} dataset${m > 1 ? 's' : ''} to measure`].filter(Boolean).join(', '); };
+function ownersPanel() {
+  const m = S.modal, C = ckS(), k = C.dom, d = DOM[k], tot = d.assets.reduce((a, b) => a + b, 0), all = oAll(k), no = QD[k].mes.concat(QD[k].fix).filter(x => !x[1]).sort((a, b) => b[2] - a[2]);
+  const nAs = n => `${n} asset${n > 1 ? 's' : ''}`;
+  const wt = all.map(o => ({ ...o, w: oWait(k, o.p) })), busy = wt.filter(o => o.w.length).sort((a, b) => (b.w[0].t === 'acc') - (a.w[0].t === 'acc') || b.w.length - a.w.length), calm = wt.filter(o => !o.w.length);
+  if (m.g === undefined) m.g = busy.length ? busy[0].p : null;
+  const pick = x => `<div class="cko-dd" data-dd><input id="ckoq" placeholder="Search a person" autocomplete="off">${all.map(o => [o.p, `${nAs(o.n)} in this domain`]).concat([['Julie Perrin', 'Biogas analyst'], ['Thomas Roche', 'Grid connection manager']]).map(([p, r]) => `<div class="cko-o" data-n="${p.toLowerCase()}" data-a="ownAsk" data-v="${x[0]}|${p}">${av(p, 32)}<span><b style="font-size:14px;line-height:20px">${p}</b><span class="cko-g" style="display:block">${r}</span></span></div>`).join('')}</div>`;
+  const nrow = x => { const s = OSUG[x[0]], to = C.done['own|' + x[0]], p = to || s[0]; return `<div class="cko-n"><span style="min-width:0"><b>${x[0]}</b><span class="cko-g">${x[2]} views in 30 days</span></span><span class="cko-w">${av(p, 32)}<span><b>${p}</b><span class="cko-g">${to ? 'Free to accept or decline' : `Already owns ${s[1]}`}</span></span></span><span class="cko-a">${to ? `<span class="ck-ok">${ms('check', 16, '#60798B')}Waiting for an answer</span>` : `<span class="cko-l" data-a="ownPick" data-v="${x[0]}">Someone else</span><span class="ck-b" data-a="ownAsk" data-v="${x[0]}|${p}">Offer the role</span>${m.pick === x[0] ? pick(x) : ''}`}</span></div>`; };
+  const prow = o => { const on = m.g === o.p, left = o.w.filter(w => !w.sent); return `<div class="cko-p" data-a="ownOpen" data-v="${o.p}">${av(o.p, 32)}<span style="min-width:0"><b>${o.p}</b><span class="cko-g">${nAs(o.n)}</span></span><span>${o.w.length ? oSum(o.w) : ''}</span><span style="display:flex;justify-content:flex-end">${!o.w.length ? '' : left.length ? `<span class="ck-b" data-a="ownMsg" data-v="${o.p}">Send a message</span>` : `<span class="ck-ok">${ms('check', 16, '#60798B')}Message sent</span>`}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>${on ? `<div class="cko-d${m.ex ? ' ckqe' : ''}"><div>${o.w.slice(0, 3).map(w => `<div class="cko-i"><b>${w.n}</b><span>${w.s}</span></div>`).join('')}<div style="padding-top:16px">${ckL(`See the ${nAs(o.n)}`, 'next', `The assets of ${o.p}`)}</div></div></div>` : ''}`; };
+  const line = '<div style="border-top:1px solid #CCD4DA"></div>', slide = !m.seen; m.seen = true;
+  const h = `<div class="scrim2" data-a="qClose"></div><div class="spanel ckq${slide ? ' in' : ''}"><div class="ph" style="padding:16px 40px">${m.from ? `<span data-a="quality" data-v="back" style="cursor:pointer;display:flex">${ms('arrow_back', 24, '#171D21')}</span>` : ''}<div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="t">Data owners</span><span class="s">${d.n}</span></div><span data-a="qClose" style="cursor:pointer;display:flex">${ms('close', 24, '#171D21')}</span></div>
+    <div class="ckq-b" data-keep><div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${d.ow[0]}</b>of ${tot} assets assigned</div>${ckBar([[d.ow[0], CKG.slate], [d.ow[2], CKG.or]])}${ckLg([[d.ow[0], CKG.slate, `with ${d.ow[1]} data owners`], [d.ow[2], CKG.or, 'without']].filter(x => x[0]), 1)}</div>
+      ${no.length ? `<section><h3>${no.length} dataset${no.length > 1 ? 's' : ''} without a data owner</h3><div class="ckq-s" style="margin:4px 0 16px">The most viewed first. The person you ask can accept or decline.</div>${no.map(nrow).join('')}${line}</section>` : ''}
+      ${busy.length ? `<section><h3>${busy.length} data owner${busy.length > 1 ? 's' : ''} to follow up</h3><div class="ckq-s" style="margin:4px 0 16px">An access request without an answer, or a dataset to handle first in Quality.</div>${busy.map(prow).join('')}${line}</section>` : ''}
+      ${calm.length ? `<section><h3 style="margin-bottom:16px">${calm.length} data owner${calm.length > 1 ? 's' : ''} with nothing urgent</h3>${calm.map(prow).join('')}${line}</section>` : ''}</div></div>`;
+  m.ex = false; return h;
+}
+app.addEventListener('input', e => { if (e.target.id === 'ckoq') { const v = e.target.value.trim().toLowerCase(); document.querySelectorAll('.cko-o').forEach(o => o.style.display = o.dataset.n.includes(v) ? '' : 'none'); } });
+document.addEventListener('mousedown', e => { if (S.modal && S.modal.k === 'owners' && S.modal.pick && !e.target.closest('.cko-a')) { S.modal.pick = null; render(); } });
 /* les quatre cartes du data owner : un petit lot ou un seul asset, et l'action porte sur ce que dit la phrase */
 function ckCards(sand, dp) {
   const c = (t, g, n, lab, s, l, a, v) => `<div class="ck-m"><div class="ck-kb"><div class="ck-kt">${t}${fga(g)}</div><div class="ck-kn"><b>${n}</b>${lab}</div><p>${s}</p></div><div class="ck-kf">${ckL(l, a, v)}</div></div>`;
@@ -1837,7 +1878,7 @@ function qSend(q) {
 function qualityPanel() {
   const m = S.modal, k = ckS().dom, d = DOM[k], tot = d.q.reduce((a, b) => a + b, 0), all = qAll(k), top5 = all.slice(0, 5), rest = all.slice(5);
   const chip = v => v == null ? '<span class="fq" style="background:#EBEEF1;color:#334551">n/a</span>' : v < 80 ? `<span class="fq" style="background:#FFF5ED;color:#BC5921">${v}%</span>` : `<span class="fq" style="background:#E2F3E3;color:#008836">${v}%</span>`;
-  const row = (x, q) => `<div class="ckq-r"><span class="n"><b>${x[0]}</b><span>${x[1] || 'No data owner'}</span></span><span class="ckqq">${chip(x[3])}${x[3] == null ? 'No check in place' : x[4] ? `${x[4]}: ${x[5]}%` : ''}</span><span>${x[2]}</span><span style="display:flex;justify-content:flex-end">${!q ? '' : qSent(q) ? `<span class="ck-ok">${ms('check', 16, '#60798B')}Request sent</span>` : !q.own ? `<span class="ck-b" data-a="next" data-v="The data owner search">Find a data owner</span>` : `<span class="ck-b" data-a="qOne" data-v="${q.id}">${q.t === 'fix' ? 'Request a fix' : 'Request a measurement'}</span>`}</span></div>`;
+  const row = (x, q) => `<div class="ckq-r"><span class="n"><b>${x[0]}</b><span>${x[1] || 'No data owner'}</span></span><span class="ckqq">${chip(x[3])}${x[3] == null ? 'No check in place' : x[4] ? `${x[4]}: ${x[5]}%` : ''}</span><span>${x[2]}</span><span style="display:flex;justify-content:flex-end">${!q ? '' : qSent(q) ? `<span class="ck-ok">${ms('check', 16, '#60798B')}Request sent</span>` : !q.own && ckS().done['own|' + x[0]] ? `<span class="ck-ok">${ms('check', 16, '#60798B')}Role offered</span>` : !q.own ? `<span class="ck-b" data-a="owners" data-v="quality">Find a data owner</span>` : `<span class="ck-b" data-a="qOne" data-v="${q.id}">${q.t === 'fix' ? 'Request a fix' : 'Request a measurement'}</span>`}</span></div>`;
   const head = '<div class="ckq-h"><span>Dataset</span><span>Quality</span><span>Views</span><span></span></div>';
   const grp = (id, c, n, t, rows) => { if (!n) return ''; const on = m.g === id, ex = on && m.ex; return `<div class="ckq-g"><div class="ckq-gh" data-a="qGrp" data-v="${id}"><i style="background:${c}"></i><b>${n}</b><span>${t}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>${on ? `<div class="ckq-gl${ex ? ' ckqe' : ''}">${rows}</div>` : ''}</div>`; };
   const rf = rest.filter(q => q.t === 'fix'), rm = rest.filter(q => q.t === 'mes'), left = top5.filter(q => q.own && !qSent(q)), who = [...new Set(left.map(q => q.own))];
@@ -2135,6 +2176,7 @@ function modal() {
   if (S.modal && S.modal.k === 'addt') return addtPanel();
   const m = S.modal; if (!m) return '';
   if (m.k === 'quality') return qualityPanel();
+  if (m.k === 'owners') return ownersPanel();
   if (m.k === 'contract') return contractPanel();
   if (m.k === 'grpInfo') return grpInfo();
   if (m.k === 'apSet') return apPanel(m.p);
@@ -2559,10 +2601,15 @@ const A = {
   myTab(v) { const C = ckS(); C.tab = v; C.open = false; window.scrollTo(0, 0); render(); },
   domOpen() { const C = ckS(); C.open = !C.open; render(); },
   domPick(v) { const C = ckS(); C.dom = v; C.open = false; render(); },
-  ckDo(v) { const [d, id] = v.split('|'), l = DOM[d].det.concat(DOM[d].ask).find(x => x[0] === id); if (!l[5]) { A.next(l[4] === 'Decide' ? 'The decision screen' : 'The data owner search'); return; } ckS().done[d + id] = l[5]; toast(l[5] + '.'); },
+  ckDo(v) { const [d, id] = v.split('|'), l = DOM[d].det.concat(DOM[d].ask).find(x => x[0] === id); if (!l[5]) { if (id === 'own') A.owners(); else A.next('The decision screen'); return; } ckS().done[d + id] = l[5]; toast(l[5] + '.'); },
   ckRev() { const C = ckS(); C.rev = !C.rev; render(); },
   next(v) { toast((v || 'This page') + ' comes next in the prototype.'); },
-  quality() { S.toast = null; S.modal = { k: 'quality' }; render(); },
+  quality(v) { S.toast = null; S.modal = v === 'back' ? { ...S.modal.from, ex: false } : { k: 'quality' }; render(); },
+  owners(v) { S.toast = null; S.modal = v === 'quality' ? { k: 'owners', seen: true, from: S.modal } : { k: 'owners' }; render(); const b = document.querySelector('.ckq-b'); if (b) b.scrollTop = 0; },
+  ownOpen(v) { const m = S.modal; m.ex = m.g !== v; m.g = m.g === v ? null : v; render(); },
+  ownPick(v) { const m = S.modal; m.pick = m.pick === v ? null : v; render(); const i = document.getElementById('ckoq'); if (i) i.focus({ preventScroll: true }); },
+  ownAsk(v) { const [d, p] = v.split('|'), C = ckS(), k = C.dom; C.done['own|' + d] = p; S.modal.pick = null; if (QD[k].mes.concat(QD[k].fix).filter(x => !x[1]).every(x => C.done['own|' + x[0]])) C.done[k + 'own'] = 'Waiting for their answer'; toast(`Role offered to ${p} for ${d}.`); },
+  ownMsg(p) { const k = ckS().dom, w = oWait(k, p).filter(x => !x.sent); w.forEach(x => { if (x.t === 'acc') ckS().done[k + 'acc'] = DOM[k].ask.find(a => a[0] === 'acc')[5]; else qSend(x.q); }); toast(`Message sent to ${p}: ${oSum(w)}.`); },
   qClose() { const p = document.querySelector('.ckq'); if (!p || p.classList.contains('out')) return; p.classList.remove('in'); p.classList.add('out'); setTimeout(() => A.closeModal(), 290); },
   qGrp(v) { S.modal.ex = S.modal.g !== v; S.modal.g = S.modal.g === v ? null : v; render(); },
   qOne(v) { const q = qAll(v.split('|')[0]).find(x => x.id === v); qSend(q); toast(`Request sent to ${q.own}.`); },
@@ -2899,7 +2946,7 @@ function focusAc(k) { const el = document.getElementById('ac-' + k); if (el) { e
 
 /* ---------- événements ---------- */
 document.body.addEventListener('mousedown', e => { if (e.target.closest('.pop') || (e.target.closest('.ddx.dx-open') && e.target.closest('button,[data-a]'))) e.preventDefault(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal && S.modal.k === 'quality') A.qClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal && ['quality', 'owners'].includes(S.modal.k)) A.qClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.d1 && S.d1.pop) { S.d1.pop = false; S.d1.dq = ''; render(); } });
 /* clic hors de la recherche : le menu se ferme, le texte tapé reste ; un clic dans le champ le rouvre */
 document.addEventListener('mousedown', e => { const b = S.d2; if (!b || !b.search || !b.search.trim()) return;
