@@ -1764,29 +1764,29 @@ const ckLg = (a, r) => `<div class="ck-lg${r ? ' r' : ''}">${a.map(([n, c, t]) =
 const ckTip = h => `<span class="tipw" tabindex="0" style="margin-left:4px">${fi('info20')}<span class="tipb rtb" role="tooltip" style="font-weight:400">${h}</span></span>`;
 function cockpit() {
   const C = ckS(), k = C.dom, d = DOM[k], sum = a => a.reduce((x, y) => x + y, 0);
-  const kp = (t, tip, big, lab, mid, l, a) => `<div class="ck-k"><div class="ck-kb"><div class="ck-kt">${t}${tip}</div><div class="ck-kn"><b>${big}</b>${lab}</div>${mid}</div><div class="ck-kf">${ckL(l, 'soon', a)}</div></div>`;
+  const kp = (t, tip, big, lab, mid, l, a) => `<div class="ck-k"><div class="ck-kb"><div class="ck-kt">${t}${tip}</div><div class="ck-kn"><b>${big}</b>${lab}</div>${mid}</div><div class="ck-kf">${ckL(l, a === 'quality' ? 'quality' : 'next', a)}</div></div>`;
   const A4 = [[d.assets[0], CKG.sand, 'Sandbox'], [d.assets[1], CKG.reg, 'Registered'], [d.assets[2], CKG.dp, 'Data products'], [d.assets[3], CKG.best, 'Best-in-class']];
   const O2 = [[d.ow[0], CKG.slate, `with ${d.ow[1]} data owners`], [d.ow[2], CKG.or, 'without']], Q3 = [[d.q[0], CKG.slate, 'good'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'to measure']];
-  const line = ([id, n, t, s, b, ok]) => `<div class="ck-l"><b>${n}</b><div><b>${t}</b><p>${s}</p><div class="a">${ok === 'link' ? ckL(b, 'soon', 'The list of questions') : C.done[k + id] ? `<span class="ck-ok">${ms('check', 16, '#60798B')}${esc(C.done[k + id])}</span>` : `<span class="ck-b" data-a="ckDo" data-v="${k}|${id}">${b}</span>`}</div></div></div>`;
-  const col = (ic, t, n, lab, rows, more) => `<div class="ck-c"><div class="ck-ch"><span>${ms(ic, 20, '#0B4F91')}</span>${t}</div><div class="ck-kn" style="margin:12px 0 16px"><b>${n}</b><span style="font-size:14px">${lab}</span></div>${rows}${more ? `<div style="border-top:1px solid #EBEEF1;padding-top:16px">${more}</div>` : ''}</div>`;
-  const rl = (t, c, b, s, l) => `<div class="ck-rl"><div><b>${t}</b><p><i style="width:8px;height:8px;border-radius:50%;background:${c}"></i><span><b style="font-size:14px;line-height:20px">${b}</b>: ${s}</span></p></div>${ckL(l, 'soon', 'This action')}</div>`;
+  const line = ([id, n, t, s, b, ok]) => `<div class="ck-l"><b>${n}</b><div><b>${t}</b><p>${s}</p><div class="a">${ok === 'link' ? ckL(b, 'next', 'The list of questions') : C.done[k + id] ? `<span class="ck-ok">${ms('check', 16, '#60798B')}${esc(C.done[k + id])}</span>` : `<span class="ck-b" data-a="ckDo" data-v="${k}|${id}">${b}</span>`}</div></div></div>`;
+  const col = (ic, t, n, lab, rows, more) => `<div class="ck-c"><div class="ck-ch"><span>${ms(ic, 20, '#0B4F91')}</span>${t}</div>${n == null ? '<div style="height:16px"></div>' : `<div class="ck-kn" style="margin:12px 0 16px"><b>${n}</b><span style="font-size:14px">${lab}</span></div>`}${rows}${more ? `<div style="border-top:1px solid #EBEEF1;padding-top:16px">${more}</div>` : ''}</div>`;
+  const rl = (t, c, b, s, l) => `<div class="ck-rl"><div><b>${t}</b><p><i style="width:8px;height:8px;border-radius:50%;background:${c}"></i><span><b style="font-size:14px;line-height:20px">${b}</b>: ${s}</span></p></div>${ckL(l, 'next', 'This action')}</div>`;
   return `<main class="ckv"><div class="ck-top"><h1 class="fmd-h1">My data</h1>${ckTabs()}${ckRole() === 'both' ? '' : '<div style="height:24px"></div>'}</div>
   <div class="ck-hero"><div class="ck-dom"><span class="ck-dn" data-a="domOpen">${d.n}${ms('expand_more', 24, '#007BC5')}</span>${Object.keys(DOM).some(x => x !== k && ckPend(x)) ? stip('<i class="ck-dot"></i>', 'Another domain needs you') : ''}${d.prio ? '<span class="ck-tag">Priority domain</span>' : ''}
     ${C.open ? `<div class="ck-dd">${Object.keys(DOM).map(x => `<div class="ck-do${x === k ? ' on' : ''}" data-a="domPick" data-v="${x}"><span>${DOM[x].n}</span><span>${ckPend(x) ? `${ckPend(x)} to handle` : 'Nothing to handle'}</span></div>`).join('')}</div>` : ''}</div>
     <div class="ck-kp">
       ${kp('Assets', ckTip(RTIP.mat), sum(d.assets), 'datasets and data products', ckBar(A4) + ckLg(A4), `See the ${sum(d.assets)} assets`, 'The list of assets')}
       ${kp('Data owners', '', d.ow[0], `of ${sum(d.assets)} assets assigned`, ckBar(O2) + ckLg(O2, 1), 'See data owners', 'The list of data owners')}
-      ${kp('Quality', ckTip(RTIP.q), d.q[0] + d.q[1], `of ${sum(d.q)} datasets measured`, ckBar(Q3) + ckLg(Q3, 1), 'See quality', 'The quality page')}
+      ${kp('Quality', ckTip(RTIP.q), d.q[0] + d.q[1], `of ${sum(d.q)} datasets measured`, ckBar(Q3) + ckLg(Q3, 1), 'See quality', 'quality')}
       ${kp('Views in 30 days', ckTip('<div class="rtt">How many times a page of your assets was opened in the marketplace.</div><div>Using your data in other tools is not counted.</div>'), d.v[0], `views <strong style="color:#171D21">${d.v[1]}</strong>`, `<svg viewBox="0 0 200 20" preserveAspectRatio="none" style="width:100%;height:16px;display:block"><polyline points="${d.pts}" fill="none" stroke="#5F7688" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><div class="ck-lg r"><span><b>${d.v[2]}</b>new users</span><b>${d.v[3]}</b></div>`, 'See views', 'The views page')}
     </div></div>
   <div class="ck-body">
     <section><h2>To follow in your domain</h2><div class="ck-3">
-      ${col('query_stats', 'Detected on your datasets', d.detN, d.detN === 1 ? 'dataset concerned' : 'datasets concerned', d.det.map(line).join(''), d.detN > 3 ? ckL(`See the ${d.detN} datasets`, 'soon', 'The list of datasets') : '')}
-      ${col('forum', 'Requested by users', d.ask.reduce((n, a) => n + a[1], 0), 'requests in 30 days', d.ask.map(line).join('') || '<div class="ck-l n"><p>Nothing is waiting for you.</p></div>')}
-      ${col('layers', 'Data products in creation', d.dpN, 'not published yet', d.dps.map(x => `<div class="ck-l n"><div><b>${x[0]}</b><p>${x[1]}</p></div></div>`).join('') || '<div class="ck-l n"><p>No data product in creation.</p></div>', d.dpN > 1 ? ckL(`See the ${d.dpN} data products`, 'soon', 'The list of data products in creation') : '')}
+      ${col('query_stats', 'Detected on your datasets', null, '', d.det.map(line).join(''), '')}
+      ${col('forum', 'Requested by users', null, '', d.ask.map(line).join('') || '<div class="ck-l n"><p>Nothing is waiting for you.</p></div>')}
+      ${col('layers', 'Data products in creation', null, '', d.dps.map(x => `<div class="ck-l n"><div><b>${x[0]}</b><p>${x[1]}</p></div></div>`).join('') || '<div class="ck-l n"><p>No data product in creation.</p></div>', d.dpN > 1 ? ckL(`See the ${d.dpN} data products`, 'next', 'The list of data products in creation') : '')}
     </div></section>
     <section><h2>My review for Q1 2027</h2><div class="ck-rv" data-a="ckRev"><span class="fck fck24${C.rev ? ' on' : ''}">${C.rev ? fi('check16w') : ''}</span><div><b style="font-size:16px;line-height:24px">I have set up a quality review for my domain</b><div style="font-size:14px;line-height:20px;color:#334551">${C.rev ? 'Declared today. Next one in Q2 2027.' : 'To declare every quarter. This one is due by March 31, 2027.'}</div></div></div></section>
-    ${k === 'gas' ? `<section><h2>My roadmap for Q1 2027</h2><div class="ck-rm"><div><span style="font-size:16px;line-height:24px;color:#334551">Topics delivered, 3 weeks before the end of the quarter</span><div class="ck-kn"><b>9</b>out of 20</div>${ckBar([[9, '#008836'], [9, '#9CC6EC'], [2, CKG.grey]])}${ckLg([[9, '#008836', 'delivered'], [9, '#9CC6EC', 'in progress'], [2, CKG.grey, 'not started']], 1)}${ckL('See the full roadmap', 'soon', 'The roadmap')}</div>
+    ${k === 'gas' ? `<section><h2>My roadmap for Q1 2027</h2><div class="ck-rm"><div><span style="font-size:16px;line-height:24px;color:#334551">Topics delivered, 3 weeks before the end of the quarter</span><div class="ck-kn"><b>9</b>out of 20</div>${ckBar([[9, '#008836'], [9, '#9CC6EC'], [2, CKG.grey]])}${ckLg([[9, '#008836', 'delivered'], [9, '#9CC6EC', 'in progress'], [2, CKG.grey, 'not started']], 1)}${ckL('See the full roadmap', 'next', 'The roadmap')}</div>
       <div><div style="padding:32px 32px 16px"><b style="font-size:20px;line-height:28px">3 topics to watch</b><div style="font-size:14px;line-height:20px;color:#334551">The 8 other topics are on track.</div></div>${rl('Publish the dataset Connection costs', '#C03A1B', 'No one in charge', 'it has no data owner yet', 'Appoint')}${rl('Create the data product Biogas prices by region', '#C03A1B', 'Blocked', 'the column definitions are missing', 'Remind the data product owner')}${rl('Measure the quality of the 9 Biomethane assets', CKG.or, 'Late', '4 assets measured out of 9, 7 expected', 'Request the checks')}</div></div></section>` : ''}
   </div></main>`;
 }
@@ -1794,7 +1794,60 @@ function cockpit() {
 function ckCards(sand, dp) {
   const c = (t, g, n, lab, s, l, a, v) => `<div class="ck-m"><div class="ck-kb"><div class="ck-kt">${t}${fga(g)}</div><div class="ck-kn"><b>${n}</b>${lab}</div><p>${s}</p></div><div class="ck-kf">${ckL(l, a, v)}</div></div>`;
   const g = (ic, t, tip, cs) => `<div class="fmd-grp"><div class="fmd-gt">${ic}${t}${tip}</div><div class="fmd-cards">${cs}</div></div>`;
-  return `<div class="fmd-mat" style="gap:32px">${g(fi('table16'), 'Datasets', '', c('Sandbox', 1, sand, 'not visible yet', '<b>5</b> are in high demand', 'Complete these 5 datasets', 'mdGo', 'sand') + c('Registered', 2, 120 - 6 - sand, 'visible in the catalog', '<b>Exit Points Hourly GRTgaz</b>: 4 teams', 'Make it a data product', 'create', ''))}${g(fi('layers20'), 'Data products', '', c('Data product', 3, dp, 'with quality tracked', '<b>Biogas prices</b> is one step away', 'Define its commitments', 'soon', 'The commitments form') + c('Best-in-class', 4, 2, 'keeping their commitments', 'The highest level', 'See the 2 data products', 'mdGo', 'best'))}</div>`;
+  return `<div class="fmd-mat" style="gap:32px">${g(fi('table16'), 'Datasets', '', c('Sandbox', 1, sand, 'not visible yet', '<b>5</b> are in high demand', 'Complete these 5 datasets', 'mdGo', 'sand') + c('Registered', 2, 120 - 6 - sand, 'visible in the catalog', '<b>Exit Points Hourly GRTgaz</b>: 4 teams', 'Make it a data product', 'create', ''))}${g(fi('layers20'), 'Data products', '', c('Data product', 3, dp, 'with quality tracked', '<b>Biogas prices</b> is one step away', 'Define its commitments', 'next', 'The commitments form') + c('Best-in-class', 4, 2, 'keeping their commitments', 'The highest level', 'See the 2 data products', 'mdGo', 'best'))}</div>`;
+}
+/* ---------- Quality : panneau du domaine, ouvert depuis la carte (29/12) ----------
+   En tête, les 5 plus consultés parmi ceux à corriger ou à mesurer ; le reste est replié. Le détail des contrôles reste sur la page du dataset. */
+document.head.insertAdjacentHTML('beforeend', `<style>
+@keyframes ckqin{from{transform:translateX(100%)}to{transform:none}}@keyframes ckqout{from{transform:none}to{transform:translateX(100%)}}@keyframes ckqex{from{max-height:0}to{max-height:1700px}}
+.ckq{max-width:100%}.ckq.in{animation:ckqin .3s cubic-bezier(.2,0,0,1)}.ckq.out{animation:ckqout .3s cubic-bezier(.2,0,0,1) forwards}
+.ckq-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:32px 40px 40px;display:flex;flex-direction:column;gap:40px;color:#171D21}
+.ckq h3{margin:0;font-size:20px;line-height:28px;font-weight:700}.ckq-s{font-size:14px;line-height:20px;color:#334551}
+.ckq-r,.ckq-h{display:grid;grid-template-columns:minmax(0,1fr) 216px 56px 176px;column-gap:24px;align-items:center}
+.ckq-h{font-size:14px;line-height:20px;font-weight:700;padding:0 0 8px;margin-top:16px}.ckq-h span:nth-child(3),.ckq-r>span:nth-child(3){text-align:right}
+.ckq-r{border-top:1px solid #CCD4DA;padding:12px 0;min-height:72px;box-sizing:border-box;font-size:14px;line-height:20px}
+.ckq-r .n{min-width:0}.ckq-r .n b{display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ckq-r .n span{color:#60798B}
+.ckq-r .ckqq{display:flex;gap:12px;align-items:center;color:#334551;white-space:nowrap}.ckq-r .ckqq .fq{flex:none}
+.ckq-g{border-top:1px solid #CCD4DA}.ckq-g:last-child{border-bottom:1px solid #CCD4DA}
+.ckq-gh{display:flex;gap:12px;align-items:center;height:56px;font-size:16px;line-height:24px;cursor:pointer}.ckq-gh:hover{background:#EEF2F6}.ckq-gh i{width:8px;height:8px;border-radius:50%;flex:none}.ckq-gh>span:nth-child(3){flex:1;color:#334551}
+.ckq-gl{overflow:hidden;padding-left:20px}.ckq-gl.ckqe{animation:ckqex .3s cubic-bezier(.2,0,0,1)}
+</style>`);
+/* nom, data owner, vues sur 30 jours, note, contrôle le plus bas. Sans note : aucun contrôle en place */
+const QD = {
+  gas: {
+    mes: [['Biomethane flows by day', 'Sofia Haddad', 270], ['Grid injection forecast', 'Sofia Haddad', 210], ['Biomethane plant capacity', 'Sofia Haddad', 160], ['Methanation sites', '', 70], ['Biogas daily', 'Marc Dubois', 58], ['Connection requests', '', 46], ['Feedstock deliveries', 'Karim Benali', 41], ['Connection costs', '', 38], ['Injection tariffs', 'Nadia Morel', 31], ['Gas quality at injection', 'Sofia Haddad', 29], ['Digester temperatures', '', 26], ['Biogas purchase contracts', 'Marc Dubois', 24], ['Producer contacts', 'Marc Dubois', 21], ['Odorisation records', 'Nadia Morel', 17], ['Biogas flaring', 'Marc Dubois', 14], ['Feedstock prices', 'Karim Benali', 12], ['Biogas storage levels', 'Marc Dubois', 11], ['Certificates cancelled', 'Karim Benali', 9], ['Plant maintenance calendar', 'Nadia Morel', 8], ['Compressor status', 'Sofia Haddad', 6], ['Site permits', 'Nadia Morel', 4], ['Injection stops', 'Sofia Haddad', 3]],
+    fix: [['Biogas supply forecast', 'Marc Dubois', 116, 72, 'Freshness', 54], ['Certificates issued', 'Karim Benali', 80, 68, 'Completeness', 51], ['Collected volumes', 'Karim Benali', 64, 77, 'Accuracy', 63], ['Digestate volumes', 'Nadia Morel', 22, 61, 'Completeness', 42], ['Biogas plant outages', 'Marc Dubois', 18, 75, 'Timeliness', 58]],
+    ok: [['Biomethane injections', 'Sofia Haddad', 160, 96], ['Biogas monthly', 'Marc Dubois', 140, 92], ['Biomethane production by site', 'Sofia Haddad', 96, 91], ['Certificates transferred', 'Karim Benali', 52, 94], ['Biomethane prices', 'Marc Dubois', 47, 88], ['Injection points', 'Sofia Haddad', 33, 97], ['Partner producers', 'Karim Benali', 15, 84]] },
+  sto: {
+    mes: [['Hourly storage levels', 'Nadia Morel', 130], ['Injection capacity', 'Nadia Morel', 80], ['Storage tariffs', '', 40], ['Withdrawal nominations', 'Nadia Morel', 28], ['Cushion gas', 'Claire Fontaine', 19], ['Storage outages', 'Claire Fontaine', 14], ['Well pressure', 'Hugo Lambert', 9], ['Compressor consumption', 'Hugo Lambert', 7], ['Storage contracts', 'Claire Fontaine', 5], ['Site surveys', 'Hugo Lambert', 2]],
+    fix: [['Daily withdrawals', 'Claire Fontaine', 54, 74, 'Completeness', 57], ['Storage bookings', 'Hugo Lambert', 21, 69, 'Freshness', 48]],
+    ok: [['Storage levels France', 'Nadia Morel', 62, 95], ['Storage levels Germany', 'Nadia Morel', 41, 93], ['Storage sites', 'Claire Fontaine', 27, 98], ['Daily injections', 'Claire Fontaine', 24, 90], ['Filling targets', 'Nadia Morel', 18, 89], ['Working gas volumes', 'Hugo Lambert', 12, 92], ['Storage losses', 'Hugo Lambert', 8, 86], ['Storage calendar', 'Claire Fontaine', 6, 97]] },
+  bio: {
+    mes: [['Wood pellet deliveries', 'Paul Girard', 80], ['Boiler efficiency', 'Paul Girard', 16], ['Wood chip moisture', 'Anne Leroy', 12], ['Ash analysis', 'Anne Leroy', 8], ['Truck arrivals', 'Paul Girard', 5], ['Forest origin', 'Anne Leroy', 3]],
+    fix: [], ok: [['Biomass prices', 'Paul Girard', 24, 93], ['Biomass plants', 'Paul Girard', 14, 96], ['Heat produced', 'Anne Leroy', 11, 91], ['Supplier list', 'Anne Leroy', 9, 88], ['Stock levels', 'Paul Girard', 8, 90]] }
+};
+const qAll = k => ['mes', 'fix'].flatMap(t => QD[k][t].map((x, i) => ({ t, i, x, id: k + '|' + t + '|' + i, own: x[1] }))).sort((a, b) => b.x[2] - a.x[2]);
+/* les 3 premiers à mesurer et à corriger sont ceux de la carte « Detected » : une demande faite d'un côté se voit de l'autre */
+const qDet = (k, t) => (DOM[k].det.find(d => d[0] === t) || [])[1] || 0;
+const qSent = q => { const [k, t, i] = q.id.split('|'); return !!(ckS().done[q.id] || (+i < qDet(k, t) && ckS().done[k + t])); };
+function qSend(q) {
+  const C = ckS(), [k, t] = q.id.split('|'), n = qDet(k, t); C.done[q.id] = 1;
+  if (n && QD[k][t].slice(0, n).every((_, i) => C.done[k + '|' + t + '|' + i])) C.done[k + t] = DOM[k].det.find(d => d[0] === t)[5];
+}
+function qualityPanel() {
+  const m = S.modal, k = ckS().dom, d = DOM[k], tot = d.q.reduce((a, b) => a + b, 0), all = qAll(k), top5 = all.slice(0, 5), rest = all.slice(5);
+  const chip = v => v == null ? '<span class="fq" style="background:#EBEEF1;color:#334551">n/a</span>' : v < 80 ? `<span class="fq" style="background:#FFF5ED;color:#BC5921">${v}%</span>` : `<span class="fq" style="background:#E2F3E3;color:#008836">${v}%</span>`;
+  const row = (x, q) => `<div class="ckq-r"><span class="n"><b>${x[0]}</b><span>${x[1] || 'No data owner'}</span></span><span class="ckqq">${chip(x[3])}${x[3] == null ? 'No check in place' : x[4] ? `${x[4]}: ${x[5]}%` : ''}</span><span>${x[2]}</span><span style="display:flex;justify-content:flex-end">${!q ? '' : qSent(q) ? `<span class="ck-ok">${ms('check', 16, '#60798B')}Request sent</span>` : !q.own ? `<span class="ck-b" data-a="next" data-v="The data owner search">Find a data owner</span>` : `<span class="ck-b" data-a="qOne" data-v="${q.id}">${q.t === 'fix' ? 'Request a fix' : 'Request a measurement'}</span>`}</span></div>`;
+  const head = '<div class="ckq-h"><span>Dataset</span><span>Quality</span><span>Views</span><span></span></div>';
+  const grp = (id, c, n, t, rows) => { if (!n) return ''; const on = m.g === id, ex = on && m.ex; return `<div class="ckq-g"><div class="ckq-gh" data-a="qGrp" data-v="${id}"><i style="background:${c}"></i><b>${n}</b><span>${t}</span>${ms(on ? 'expand_less' : 'expand_more', 24, '#007BC5')}</div>${on ? `<div class="ckq-gl${ex ? ' ckqe' : ''}">${rows}</div>` : ''}</div>`; };
+  const rf = rest.filter(q => q.t === 'fix'), rm = rest.filter(q => q.t === 'mes'), left = top5.filter(q => q.own && !qSent(q)), who = [...new Set(left.map(q => q.own))];
+  const slide = !m.seen; m.seen = true;
+  const h = `<div class="scrim2" data-a="qClose"></div><div class="spanel ckq${slide ? ' in' : ''}"><div class="ph" style="padding:16px 40px"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="t">Quality</span><span class="s">${d.n}</span></div><span data-a="qClose" style="cursor:pointer;display:flex">${ms('close', 24, '#171D21')}</span></div>
+    <div class="ckq-b" data-keep><div style="display:flex;flex-direction:column;gap:8px"><div class="ck-kn"><b>${d.q[0] + d.q[1]}</b>of ${tot} datasets measured</div>${ckBar([[d.q[0], CKG.slate], [d.q[1], CKG.or], [d.q[2], CKG.grey]])}${ckLg([[d.q[0], CKG.slate, 'good'], [d.q[1], CKG.or, 'to fix'], [d.q[2], CKG.grey, 'to measure']].filter(x => x[0]), 1)}</div>
+      <section><h3>${top5.length} datasets to handle first</h3><div class="ckq-s" style="margin-top:4px">The most viewed in the last 30 days, among the ${all.length} to fix or to measure.</div>${head}${top5.map(q => row(q.x, q)).join('')}<div style="border-top:1px solid #CCD4DA"></div></section>
+      <section><h3 style="margin-bottom:16px">The ${rest.length + QD[k].ok.length} other datasets</h3>${grp('fix', CKG.or, rf.length, 'to fix', rf.map(q => row(q.x, q)).join(''))}${grp('mes', CKG.grey, rm.length, 'to measure', rm.map(q => row(q.x, q)).join(''))}${grp('ok', CKG.slate, QD[k].ok.length, 'good, 80% or more', QD[k].ok.map(x => row(x)).join(''))}</section></div>
+    ${left.length > 1 ? `<div class="pf" style="padding:0 40px"><span style="flex:1;font-size:14px;line-height:20px;color:#334551">${who.length === 1 ? 'One message' : 'One message each'} to ${who.length === 1 ? who[0] : who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1]}.</span>${btn(`Send the ${left.length} requests`, 'qTop')}</div>` : ''}</div>`;
+  m.ex = false; return h;
 }
 /* ---------- My data, en HTML ---------- */
 function mydata() {
@@ -1830,18 +1883,18 @@ function mydata() {
   const R = [[true, dpMeta(3), 'Best-in-class data product', 4, 'n/a', '', 'best'], [true, dpMeta(3), 'Best-in-class data product', 4, 'n/a', '', 'best'], [true, dpMeta(3), 'Data product', 3, 'n/a', '', 'dp']];
   const cur = (S.imgV || 0) % BANS.length, pool = [5, 4, 3, 2, 1, 0].filter(i => i !== cur), RI = [BANS[pool[0]], DPTHUMB, BANS[pool[1]]];
   const RN = [['Certificates of Origin Europe', 'Certificates of origin issued, traded and cancelled in the European countries where ENGIE produces renewable gas'], ['S&amp;EM Global Weather Insights', 'Temperature, wind and sunshine forecasts used by the trading and generation teams'], ['Biogas prices', 'Purchase and selling prices of biogas, by contract and by region, updated every month']];
-  R.forEach((r, k) => { if (M.mat === 'all' || M.mat === r[6]) { const h = row(r[0], RN[k][0], RN[k][1], r[1], r[2], r[3], r[4], r[5], '', RI[k]); rows += k ? h : `<div class="ck-rq"><div class="ck-rh"><span>Marc Durand's access has been waiting to be created in Fabric for 7 days.</span><span class="ck-b" data-a="soon" data-v="The access page">Handle</span></div>${h}</div>`; } });
+  R.forEach((r, k) => { if (M.mat === 'all' || M.mat === r[6]) { const h = row(r[0], RN[k][0], RN[k][1], r[1], r[2], r[3], r[4], r[5], '', RI[k]); rows += k ? h : `<div class="ck-rq"><div class="ck-rh"><span>Marc Durand's access has been waiting to be created in Fabric for 7 days.</span><span class="ck-b" data-a="next" data-v="The access page">Handle</span></div>${h}</div>`; } });
   mdTables().filter(d => M.mat === 'all' || (M.mat === 'sand' ? d.st === 'Sandbox' : M.mat === 'reg' && d.st !== 'Sandbox')).forEach(d => {
     rows += row(false, esc(d.name), d.desc ? esc(d.desc) : '', dsMeta(d.bt || '', d.rows, d.cols), d.st === 'Sandbox' ? 'Sandbox' : 'Registered', d.st === 'Sandbox' ? 1 : 2, d.q + '%', d.st === 'Sandbox' ? 'bad' : '', String(d.id)); });
   /* les autres datasets en Sandbox très demandés, avec ce qui manque à chacun */
   if (M.mat === 'sand') [['Biomethane Injection Points', 'Description', 412, 11], ['Heat Network Consumption Daily', 'Description', 980, 14], ['Methanation Sites Europe', 'Data owner', 133, 9], ['Hydrogen Demand Forecast', 'Description and business term', 256, 18]].forEach(x => {
-    rows += row(false, x[0], `<span style="color:#B4530A">Missing: ${x[1].toLowerCase()}</span>`, dsMeta('', x[2], x[3]), 'Sandbox', 1, 'n/a').replace(/data-a="md(Sel|EditOne)" data-v=""/g, 'data-a="soon" data-v="Editing this dataset"'); });
+    rows += row(false, x[0], `<span style="color:#B4530A">Missing: ${x[1].toLowerCase()}</span>`, dsMeta('', x[2], x[3]), 'Sandbox', 1, 'n/a').replace(/data-a="md(Sel|EditOne)" data-v=""/g, 'data-a="next" data-v="Editing this dataset"'); });
   let band = BK.pub ? `<div class="im info" style="margin-top:24px">${ms('progress_activity', 20, '#007ACD', 'spin')}<span><b>Publishing your changes on ${BK.pub} dataset${BK.pub > 1 ? 's' : ''}</b><br>It can take a few minutes. You can keep working, we tell you when it is done.</span></div>` : '';
   const pubbing = S.pub.i > 0 && !S.pub.done && !S.pub.failed;
   if (S.published) band = `<div class="im ok" style="margin-top:24px">${ms('check_circle', 20, '#008836')}<span><b>${esc(S.d1.name)} is published.</b> <span class="lk" data-a="viewPage">View it</span></span></div>`;
   else if (pubbing) band = `<div class="im info" style="margin-top:24px">${ms('progress_activity', 20, '#007ACD', 'spin')}<span><b>Publishing ${esc(S.d1.name)} · submitted just now</b><br>1 data product, ${S.d2.sel.filter(Boolean).length} datasets linked, 1 access. This page will update once it's done.</span></div>`;
   return `<div class="page">${sidebar('mydata')}<main class="fmd" style="padding-top:32px"><h1 class="fmd-h1">My data</h1>${ckTabs()}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:32px"><div class="fmd-sub" style="margin:0"><span>Monitor the data that powers your operations</span><span class="fmd-vs"></span><span class="fmd-lk">${fi('doc18')}Learn more about data maturity</span></div><div style="display:flex;gap:16px"><span class="ck-b lg" data-a="soon" data-v="The access page">Access to grant${ckB(ckOwnN())}</span><span class="btn" data-a="create">${ms('add', 20, '#fff')}Create a data product</span></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:32px"><div class="fmd-sub" style="margin:0"><span>Monitor the data that powers your operations</span><span class="fmd-vs"></span><span class="fmd-lk">${fi('doc18')}Learn more about data maturity</span></div><div style="display:flex;gap:16px"><span class="ck-b lg" data-a="next" data-v="The access page">Access to grant${ckB(ckOwnN())}</span><span class="btn" data-a="create">${ms('add', 20, '#fff')}Create a data product</span></div></div>
     ${band}${mat}
     <div class="ck-h2" style="margin-top:40px">Your 120 assets</div>
     <div class="fmd-tools" style="margin-top:24px"><div style="display:flex;gap:8px"><span class="fbt">${fi('filter16')}Filter</span><span style="position:relative;display:inline-flex"><span class="fbt${M.open ? ' on' : ''}" data-a="mdMat">${fi('battery16')}Data maturity</span>${M.open ? `<div class="fdd mdpop"><div class="fdd-h">Filter by maturity</div><div class="fdd-l">${MATS.map(m => `<div class="fdd-o" data-a="mdMatPick" data-v="${m[0]}"><span class="frd${M.mat === m[0] ? ' on' : ''}"></span><span style="flex:1">${m[1]}</span><span class="fdd-n">${m[2]}</span></div>`).join('')}</div></div>` : ''}</span><span class="fbt">${fi('work16', '#171D21')}Business Terms</span></div>
@@ -2081,6 +2134,7 @@ function grpInfo() {
 function modal() {
   if (S.modal && S.modal.k === 'addt') return addtPanel();
   const m = S.modal; if (!m) return '';
+  if (m.k === 'quality') return qualityPanel();
   if (m.k === 'contract') return contractPanel();
   if (m.k === 'grpInfo') return grpInfo();
   if (m.k === 'apSet') return apPanel(m.p);
@@ -2404,7 +2458,9 @@ function render() {
   if (S.v === 'tunnel' && S.shared.length && !S.feedback && S.step) as = hint(`Prototype: ${esc(first(S.shared[S.shared.length - 1].p))} received the link`, 'asReviewer', `See the draft as ${esc(first(S.shared[S.shared.length - 1].p))}`);
   const prevOpen = app.querySelector('.open'), prevH = prevOpen ? prevOpen.offsetHeight : 0;
   const sd0 = document.getElementById('side'), sideY = sd0 ? sd0.scrollTop : 0;
+  const kp0 = document.querySelector('[data-keep]'), kpY = kp0 ? kp0.scrollTop : 0;
   app.innerHTML = h + modal() + toastHTML() + as;
+  const kp1 = document.querySelector('[data-keep]'); if (kp1) kp1.scrollTop = kpY;
   enhanceSel();
   popWatch();
   /* l'aperçu a son propre défilement : on le garde d'un rendu à l'autre, et il glisse jusqu'à la partie que l'on remplit */
@@ -2503,9 +2559,14 @@ const A = {
   myTab(v) { const C = ckS(); C.tab = v; C.open = false; window.scrollTo(0, 0); render(); },
   domOpen() { const C = ckS(); C.open = !C.open; render(); },
   domPick(v) { const C = ckS(); C.dom = v; C.open = false; render(); },
-  ckDo(v) { const [d, id] = v.split('|'), l = DOM[d].det.concat(DOM[d].ask).find(x => x[0] === id); if (!l[5]) { A.soon(l[4] === 'Decide' ? 'The decision screen' : 'The data owner search'); return; } ckS().done[d + id] = l[5]; toast(l[5] + '.'); },
+  ckDo(v) { const [d, id] = v.split('|'), l = DOM[d].det.concat(DOM[d].ask).find(x => x[0] === id); if (!l[5]) { A.next(l[4] === 'Decide' ? 'The decision screen' : 'The data owner search'); return; } ckS().done[d + id] = l[5]; toast(l[5] + '.'); },
   ckRev() { const C = ckS(); C.rev = !C.rev; render(); },
-  soon(v) { toast((v || 'This page') + ' comes next in the prototype.'); },
+  next(v) { toast((v || 'This page') + ' comes next in the prototype.'); },
+  quality() { S.toast = null; S.modal = { k: 'quality' }; render(); },
+  qClose() { const p = document.querySelector('.ckq'); if (!p || p.classList.contains('out')) return; p.classList.remove('in'); p.classList.add('out'); setTimeout(() => A.closeModal(), 290); },
+  qGrp(v) { S.modal.ex = S.modal.g !== v; S.modal.g = S.modal.g === v ? null : v; render(); },
+  qOne(v) { const q = qAll(v.split('|')[0]).find(x => x.id === v); qSend(q); toast(`Request sent to ${q.own}.`); },
+  qTop() { const l = qAll(ckS().dom).slice(0, 5).filter(q => q.own && !qSent(q)), n = new Set(l.map(q => q.own)).size; l.forEach(qSend); toast(`${l.length} requests sent to ${n} data owner${n > 1 ? 's' : ''}.`); },
   setRole(v) { S.role = v; S.v = 'mydata'; S.menu = false; ckS().open = false; window.scrollTo(0, 0); render(); },
   home() { ckS().tab = 'owner'; S.v = 'mydata'; S.previewPage = false; if (!S.published) S.draft = true; window.scrollTo(0, 0); render(); },
   openPub() { S.v = 'publishing'; S.toast = null; render(); },
@@ -2838,6 +2899,7 @@ function focusAc(k) { const el = document.getElementById('ac-' + k); if (el) { e
 
 /* ---------- événements ---------- */
 document.body.addEventListener('mousedown', e => { if (e.target.closest('.pop') || (e.target.closest('.ddx.dx-open') && e.target.closest('button,[data-a]'))) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal && S.modal.k === 'quality') A.qClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.d1 && S.d1.pop) { S.d1.pop = false; S.d1.dq = ''; render(); } });
 /* clic hors de la recherche : le menu se ferme, le texte tapé reste ; un clic dans le champ le rouvre */
 document.addEventListener('mousedown', e => { const b = S.d2; if (!b || !b.search || !b.search.trim()) return;
