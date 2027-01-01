@@ -2298,7 +2298,7 @@ const FABRIC = `<img alt="" width="24" height="24" src="data:image/png;base64,iV
 const DA = () => [
   { k: 'add', p: 'Marc Dubois', a: 'Add Spain to data product', n: 'Biogas prices', d: '5 people asked for it · First request 2 days ago', w: 5 },
   { k: 'ask', p: 'Marc Dubois', a: 'Answer a question on data product', n: 'Biogas prices', d: '“Are the prices before tax?” · Éric Masson, 1 day ago' },
-  { k: 'ask', p: 'Sofia Haddad', a: 'Answer a question on dataset', n: 'Biomethane injections by station', d: '“Are the volumes raw or corrected?” · Alice Chevalier, 2 days ago' },
+  { k: 'ask', p: 'Sofia Haddad', a: 'Answer a question on dataset', n: 'Biomethane injections by station', d: '“Are the volumes raw or corrected?” · Alice Fournier, 2 days ago' },
   ...QD.gas.fix.map(([n, p, , , c, v]) => ({ k: 'fix', p, a: 'Fix the quality of dataset', n, d: `${c} is at ${v}%, below 50%` }))];
 const DAK = { '': 'All', add: 'Data to add', ask: 'Questions', fix: 'Quality issues' };
 const daL = f => DA().filter(x => !f || x.k === f), daP = l => [...new Set(l.map(x => x.p))].sort((a, b) => l.filter(x => x.p === b).length - l.filter(x => x.p === a).length || a.localeCompare(b));
