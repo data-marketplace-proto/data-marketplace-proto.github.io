@@ -1792,7 +1792,7 @@ const gmMsg = (to, when, left, t, more = '') => `<div class="n3-m gm" data-f="m"
 function sntPanel() {
   const x = S.modal.x, [n, dp, t, to, d] = x, dt = rmL(RMNOW - d).replace(', 2027', '');
   return cfWrap(`<div class="cfh"><div><h2>Your message</h2></div>${cfX()}</div><div class="cfb" data-keep>
-    <h1>${WK[t][0]}</h1><p class="wkn">${WK[t][1]} <b>${n}</b><span class="ty">${dp ? cfDp(14) + 'Data product' : cfTb(14) + 'Dataset / table'}</span></p>
+    ${WKI[t] ? `<div class="wh wki">${whIc(WKI[t])}<div>` : ''}<h1>${WK[t][0]}</h1><p class="wkn">${WK[t][1]} <b>${n}</b><span class="ty">${dp ? cfDp(14) + 'Data product' : cfTb(14) + 'Dataset / table'}</span></p>${WKI[t] ? '</div></div>' : ''}
     ${gmMsg(to ? [to] : APR, d ? `${dt} (${d} ${d > 1 ? 'days' : 'day'} ago)` : 'Today', x[6] != null ? x[6] : wtQ(t, d), wtMsg(x))}</div>`).replace('spanel ckq cfp', 'spanel ckq cfp dnf n3');
 }
 const qnD = () => { const C = ckS(); if (!C.qn && /^#(not-now|no-date)$/.test(location.hash)) { const w = location.hash === '#not-now' ? 'May' : ''; C.qn = { to: 'Sofia Haddad', ds: qcAll().filter(a => a.own === 'Sofia Haddad').map(a => a.n), d: 2, w, r: w ? 'We are changing the source system in April.' : 'We are changing the source system, and I don’t know yet when it will be finished.' }; C.qn.t = qcCl(qcTx(C.qn.to)); C.qn.ds.forEach(n => { qcS().sent[n] = 1; }); } return C.qn && !C.qn.ok && !C.qn.w ? C.qn : null; };
@@ -1821,6 +1821,18 @@ window.addEventListener('keydown', e => { const m = S.modal; if (!m || m.k !== '
 document.head.insertAdjacentHTML('beforeend', `<style>.ck-rq.qaq{background:#F5F8FD;border-left-color:#007BC5}.qaq .ck-rh{background:#E9F0FB;color:#171D21}.qaq .ck-rh>span{color:#171D21}.qaq .ck-rh small{margin-left:16px;font-size:14px;font-weight:400;color:#526A7A}.qaq.qap{background:#fff;border-left-color:#CCD4DA}.qap .ck-rh{background:#F6F7F9}.qap .ck-rh button{border:0;background:none;padding:8px 0;font:400 16px/24px Lato,sans-serif;color:#007BC5;cursor:pointer}.qap .ck-rh button:hover{text-decoration:underline}.qaq .fmd-row{background:none}
 .qal{list-style:none;margin:24px 0 0;padding:0;border:1px solid #CCD4DA}.qal li{display:flex;justify-content:space-between;gap:24px;padding:14px 24px;font-size:14px;line-height:24px;font-weight:400;color:#526A7A}.qal li+li{border-top:1px solid #E6ECF2}.qal b{font-size:16px;color:#171D21;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qal span{white-space:nowrap}
 .cfp .qaf .ph0{border:0;padding:0;font:inherit;color:#60798B}.qaf .rmlist span,.n3 .rmrad button>span{color:#171D21}.qaq button.ck-b{font-family:Lato,sans-serif}.n3 h3.qah{margin:8px 0 16px;font:700 18px/24px Lato,sans-serif;color:#171D21}.qaf{margin-top:24px}.qaf label{display:block;margin-bottom:8px;font-size:16px;line-height:24px;font-weight:700;color:#171D21}.qaf label span{margin-left:8px;font-size:14px;font-weight:400;color:#526A7A}.qaf textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #778C9B;border-radius:0;padding:12px 16px;font:400 16px/24px Lato,sans-serif;color:#171D21;resize:vertical;outline:0;field-sizing:content;min-height:74px}.qaf textarea:focus{border-color:#007BC5;box-shadow:inset 0 0 0 1px #007BC5}.qaf textarea.er{border-color:#B7431E}.qaf textarea::placeholder{color:#60798B;opacity:1}</style>`);
+const quD = () => { const C = ckS(); if (!C.qu && location.hash === '#no-answer') { const q = C.qu = { to: 'Sofia Haddad', d: 7, na: 1, ds: qcAll().filter(a => a.own === 'Sofia Haddad').map(a => a.n) }, l = q.ds; q.t = qcCl(qcTx(q.to)); l.forEach(n => { qcS().sent[n] = 1; });
+  q.m = `Hello ${soF(q.to)},\n\n${q.d} days ago, I asked you to set up quality checks on ${l.length > 1 ? `these datasets:\n${l.map(n => `- ${n}`).join('\n')}` : `“${l[0]}”.`}\n\nCould you tell me when it could be possible?\n\nClaire Martin`; } return C.qu && !C.qu.ok ? C.qu : null; };
+function quPanel() {
+  const q = ckS().qu;
+  return cfWrap(`<div class="cfh"><div><h2>Unanswered request</h2></div>${cfX()}</div><div class="cfb" data-keep>
+    <div class="rqs"><strong>${ms('schedule', 16, '#8F3F06')}No answer for ${q.d} days</strong><span>Asked on ${rmL(RMNOW - q.d).replace(', 2027', '')}</span></div>
+    <div class="wh">${whIc('hourglass_empty')}<div><h1>Quality checks on ${q.ds.length > 1 ? qcN(q.ds) : `“${esc(q.ds[0])}”`}</h1><p>Asked to ${q.to}<button type="button" class="cfl qns" data-a="quSee">See your request</button></p></div></div>
+    <div class="n3-m rlc soc quc"><div class="h"><div><b>Your reminder to ${q.to}</b></div><span>By email and on Teams</span></div><div class="dnf-f"><textarea class="cfm" aria-label="Your reminder to ${q.to}" id="f-qum" rows="${cfRows(q.m)}">${esc(q.m)}</textarea></div></div></div>
+    <div class="cff quf"><span><button type="button" class="cfl" data-a="quKeep">Keep in my backlog</button><button type="button" class="cfl" data-a="quNo">Close the request</button></span><button type="button" class="cfg" data-a="quSend">Send reminder</button></div>`).replace('spanel ckq cfp', 'spanel ckq cfp dnf n3');
+}
+app.addEventListener('input', e => { if (e.target.id === 'f-qum') { ckS().qu.m = e.target.value; dnFit(); app.querySelector('[data-a=quSend]').setAttribute('aria-disabled', !e.target.value.trim()); } });
+document.head.insertAdjacentHTML('beforeend', '<style>.cfp.n3 .rqs{margin-bottom:24px}.cfp .n3-m.quc.soc{margin-top:32px}.quf>span{display:flex;gap:32px}.cfp .quf .cfl{font-size:16px;line-height:24px}</style>');
 function qnPanel() {
   const q = ckS().qn, F = soF(q.to);
   return cfWrap(`<div class="cfh"><div><h2>Reply to your request</h2></div>${cfX()}</div><div class="cfb" data-keep>
@@ -1830,15 +1842,19 @@ function qnPanel() {
 }
 document.head.insertAdjacentHTML('beforeend', '<style>.cfh h2.vh1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.cfh:has(h2.vh1) .cfnv{margin-bottom:0}</style>');
 document.head.insertAdjacentHTML('beforeend', '<style>.cfp.n3 .wh .qns{margin-left:16px}.n3 .n3-q.qnq{margin:24px 0 32px}.qna{display:flex;flex-wrap:wrap;gap:16px}.qna .qnl{flex:0 0 100%;margin:0;font-size:16px;line-height:24px;color:#171D21}.qna .qnt{display:inline-flex;align-items:center;gap:6px;font-size:16px;line-height:24px}.cfp .qna .cfo,.cfp .qna .cfg{height:44px;padding:0 24px}</style>');
+const WKI = { 'Answer to an access request': 'key', 'Role of data owner': 'person_add', 'Quality measurement': 'fact_check' };
+const whIc = i => `<span class="whi" aria-hidden="true">${ms(i, 24, '#0B4F91')}</span>`;
+const qcWhy = l => `<div class="n3-q sys"><span class="n3-su">${ms('lightbulb', 18, '#9261B7')}Suggested by the marketplace</span><p>${l.length > 1 ? 'People use these datasets, but they have no quality checks.' : `This dataset had ${qcV(l[0].v)} in 30 days, but has no quality checks.`}<br>No one asked for this: we suggest the most viewed datasets without checks.</p></div>`;
+document.head.insertAdjacentHTML('beforeend', '<style>.cfp.n3 .wh.wki{align-items:flex-start;margin:0}.cfp.n3 .wh.wki+.gm{margin-top:32px}.whi{width:40px;height:40px;flex:none;background:#E9F0FB;display:flex;align-items:center;justify-content:center}.cfp .n3-q.sys{background:#F8F4FB;border-left-color:#9261B7;margin:24px 0 32px}.cfp .n3-q.sys p{font-style:normal;font-size:16px;line-height:24px;margin:0;color:#171D21}.cfp .n3-q.sys .n3-su{font-size:14px;line-height:20px;color:#533669;display:flex;align-items:center;gap:6px;margin:0}.cfp .n3-q.sys+.qcm{margin-top:0}.cfp .da.qc .n3-q.sys{margin:0 0 8px}</style>');
 function qcPanel() {
   const m = S.modal, C = qcS(), L = qcLeft(), n = L.length;
   if (m.p) { const p = m.p, l = qcSel(p), F = soF(p), t = C.m[p] != null ? C.m[p] : qcTx(p);
     return cfWrap(`<div class="cfh"><div><h2>Request to ${F}</h2></div>${cfX()}</div><div class="cfb" data-keep>
-      <div class="wh">${av(p, 40)}<div><h1>Ask ${F} to set up quality checks</h1><p>On ${l.length > 1 ? `${l.length} datasets` : `“${l[0].n}”`}</p></div></div>
-      <div class="n3-m e qcm"><div class="h"><b>Your message to ${F}</b><span>By email and on Teams</span></div><div class="dnf-f"><textarea class="cfm" id="f-qcm" aria-label="Your message to ${F}" aria-describedby="qcgh" rows="${cfRows(t)}">${esc(t)}</textarea><span class="n3-iv" id="qcgh">Add why it matters to you (optional)</span></div><div class="ft"><button type="button" class="cfg" aria-disabled="${!t.trim()}" data-a="qcSend">Send to ${F}</button></div></div></div>`).replace('spanel ckq cfp', 'spanel ckq cfp dnf n3'); }
+      <div class="wh">${whIc('fact_check')}<div><h1>Ask ${F} to set up quality checks</h1><p>On ${l.length > 1 ? `${l.length} datasets` : `“${l[0].n}”`}${m.solo ? `<button type="button" class="cfl qns" aria-label="View details of ${esc(l[0].n)}" data-a="dsOpen" data-v="${esc(l[0].n)}">View details</button>` : ''}</p></div></div>
+      ${m.solo ? qcWhy(l) : ''}<div class="n3-m e qcm"><div class="h"><b>Your message to ${F}</b><span>By email and on Teams</span></div><div class="dnf-f"><textarea class="cfm" id="f-qcm" aria-label="Your message to ${F}" aria-describedby="qcgh" rows="${cfRows(t)}">${esc(t)}</textarea><span class="n3-iv" id="qcgh">Add why it matters to you (optional)</span></div><div class="ft"><button type="button" class="cfg" aria-disabled="${!t.trim()}" data-a="qcSend">Send to ${F}</button></div></div></div>`).replace('spanel ckq cfp', 'spanel ckq cfp dnf n3'); }
   const P = [...new Set(L.map(a => a.own))];
   return cfWrap(`<div class="cfh l"><div><h2>Datasets without quality checks</h2>Renewable gases</div>${cfX()}</div><div class="cfb da qc" data-keep>
-    <div class="qct"><h3>${n} dataset${n > 1 ? 's need' : ' needs'} quality checks</h3><p>${n > 1 ? 'The most viewed that you can request now. People use them without knowing how reliable they are.' : 'People use it without knowing how reliable it is.'}</p></div>
+    <div class="qct"><h3>${n} dataset${n > 1 ? 's need' : ' needs'} quality checks</h3></div>${n ? qcWhy(L) : ''}
     ${P.map((p, i) => { const l = qcOf(p), k = qcSel(p).length, one = l.length < 2; return `<section data-p="${esc(p)}"><div class="h">${av(p, 40)}<div><h3>${p}</h3>${one ? 'Data owner of this dataset' : `Data owner of these ${l.length} datasets`}</div><button type="button" class="${i ? 'cfo' : 'cfg'}" aria-disabled="${!k}" data-a="qcGo" data-v="${esc(p)}">Write to ${soF(p)}</button></div>
       <ul>${l.map(a => { const on = !C.off[a.n], tx = `<span class="tx"><b title="${esc(a.n)}">${esc(a.n)}</b><span class="ty">${cfTb(12)}Dataset / table</span></span><span class="vw"><b>${a.v}</b> view${a.v > 1 ? 's' : ''} in 30 days</span>`; return `<li>${one ? `<div class="qcc">${tx}</div>` : `<button type="button" role="checkbox" aria-checked="${on}" aria-label="${esc(a.n)}, ${qcV(a.v)} in 30 days" class="qcc" data-a="qcTog" data-v="${esc(a.n)}"><i>${on ? ms('check', 16, '#fff') : ''}</i>${tx}</button>`}<button type="button" class="cfl" aria-label="View details of ${esc(a.n)}" data-a="dsOpen" data-v="${esc(a.n)}">View details</button></li>`; }).join('')}</ul>${k ? '' : '<p class="qcn" role="status">Choose at least one dataset.</p>'}</section>`; }).join('')}</div>
     ${C.last ? `<div class="cff snt" role="status">${ms('check_circle', 20, '#00802B', 'fill')}<span>${C.last}</span></div>` : ''}`);
@@ -2097,7 +2113,7 @@ const niSen = (v, k) => { const [a, b, c] = niPt(v, k); return a + (b ? '\n' + b
 const niSg = k => { const g = niX(k).sg; return g && !(niS().log[k] || []).some(l => l.v === g.v) ? g : null; };
 const niVd = k => niT(k) === `Hello ${niF(niX(k))},\n\n\n\nClaire Martin`;
 const niT = k => { const t = niS().m[k]; return t != null ? t : `Hello ${niF(niX(k))},\n\n${niSen(niD(k), k)}\n\nClaire Martin`; };
-const cfN = () => niLeft().length + (ckS().rl ? 0 : 1) + soLeft() + (qnD() ? 1 : 0) + qcLeft().length;
+const cfN = () => niLeft().length + (ckS().rl ? 0 : 1) + soLeft() + (qnD() ? 1 : 0) + (quD() ? 1 : 0) + qcLeft().length;
 const soon = (t, h, c = '') => `<button type="button" class="${c}" data-a="cfSoon" data-v="${esc(t)}">${h}</button>`;
 const cfAr = () => ms('chevron_right', 20, '#171D21');
 const cfLk = (t, a, v = '') => `<button type="button" class="ck-lk" data-a="${a}" data-v="${v}"><span>${t}</span>${cfAr()}</button>`;
@@ -2194,6 +2210,7 @@ function cockpit() {
     { i: 'key', h: ['unanswered access request', 'unanswered access requests'], t: 'Unanswered access requests', d: 'Léa Perrin wants to use the data product <span style="white-space:nowrap">“Biogas prices”.</span>', c: C.rl ? 0 : 1, who: ['Léa Perrin'], go: 'Remind approvers', a: 'rlOpen', w: 8 },
     { i: 'search_off', h: ["user can't find their data", "users can't find their data"], t: "Users who can't find their data", d: n ? `${niLeft()[0].n} is looking for ${niLeft()[0].h}` : '', c: n, who: niLeft().map(x => x.n), go: 'Reply', a: 'niOpen', w: 0 },
     { i: 'person_add', h: ['dataset without a data owner', 'datasets without a data owner'], t: 'Datasets without a data owner', d: soV.length ? `Most viewed: “${soV[0].n}”` : '', c: soV.length, go: soV.length > 1 ? 'Find owners' : 'Find an owner', a: 'soOpen', w: 0 },
+    { i: 'hourglass_empty', h: ['unanswered quality request', ''], t: 'Request', d: quD() ? `You asked ${quD().to} for checks on ${quD().ds.length > 1 ? `${quD().ds.length} datasets` : `“${quD().ds[0]}”`}.` : '', c: quD() ? 1 : 0, who: quD() ? [quD().to] : [], go: quD() ? `Remind ${soF(quD().to)}` : '', a: 'quOpen', w: 7 },
     { i: 'event_busy', h: ['reply to your request', ''], t: 'Request', d: qnD() ? `${qnD().to} can’t set up the quality checks now.` : '', c: qnD() ? 1 : 0, who: qnD() ? [qnD().to] : [], go: 'Decide', a: 'qnOpen', w: 0 },
     { i: 'fact_check', h: ['dataset needs quality checks', 'datasets need quality checks'], t: 'Datasets without quality checks', d: (l => l.length === 1 ? `“${l[0].n}”, ${qcV(l[0].v)} in 30 days` : 'The most viewed that you can request now.')(qcLeft()), c: qcLeft().length, go: 'Request checks', a: 'qcOpen', w: 0 }
   ].filter(x => x.c).sort((x, y) => y.w - x.w);
@@ -3179,6 +3196,7 @@ function modal() {
   if (m.k === 'assets') return assetsPanel();
   if (m.k === 'qc') return qcPanel();
   if (m.k === 'qn') return qnPanel();
+  if (m.k === 'qu') return quPanel();
   if (m.k === 'qa') return qaPanel();
   if (m.k === 'wait') return waitPanel();
   if (m.k === 'snt') return sntPanel();
@@ -3497,14 +3515,14 @@ function stepIntro(k) {
     </div>
     <div style="flex:1;min-width:${k === 3 ? 664 : 560}px;flex-shrink:0;background:#F7F9FC;border-left:1px solid #E3E8EC;display:flex;align-items:center;justify-content:center">${vis}</div></div>`;
 }
-const NAVT = { rv: 'My quarterly review', da: 'Data owners need to act', rma: 'Add a topic', ni: "Users who can't find their data", so: 'Datasets without a data owner', who: 'Choose a data owner', write: f => `Write to ${f}`, owners: 'Data owners', assets: 'Assets', rl: 'Remind the approvers', qc: 'Datasets without quality checks', qn: 'Reply to your request', qa: 'Answer a request', wait: 'Sent by you', snt: 'Your message', back: t => `Back to ${t}` };
+const NAVT = { rv: 'My quarterly review', da: 'Data owners need to act', rma: 'Add a topic', ni: "Users who can't find their data", so: 'Datasets without a data owner', who: 'Choose a data owner', write: f => `Write to ${f}`, owners: 'Data owners', assets: 'Assets', rl: 'Remind the approvers', qc: 'Datasets without quality checks', qn: 'Reply to your request', qu: 'Unanswered request', qa: 'Answer a request', wait: 'Sent by you', snt: 'Your message', back: t => `Back to ${t}` };
 const NAV = { p: [], y: {}, back: false };
 const navUpM = m => m && (m.from || m.up);
 const navPath = m => { if (!m) return []; const b = navPath(navUpM(m)), f = p => p.split(' ')[0];
   if (m.k === 'ni') return [...b, ...(m.re ? [] : [NAVT.ni]), ...(m.p || m.bl ? ['Reply'] : m.a ? ['Your reply'] : [])];
   if (m.k === 'so') return [...b, NAVT.so, ...(m.d != null ? [NAVT.who] : []), ...(m.d != null && m.p ? [NAVT.write(f(m.p))] : [])];
   if (m.k === 'sofi') return [...b, SOD[m.d].n];
-  if (m.k === 'qc') return [...b, NAVT.qc, ...(m.p ? [`Request to ${f(m.p)}`] : [])];
+  if (m.k === 'qc') return [...b, ...(m.solo ? [] : [NAVT.qc]), ...(m.p ? [`Request to ${f(m.p)}`] : [])];
   if (m.k === 'da') return [...b, NAVT.da, ...(m.p ? [`Reminder to ${f(m.p)}`] : [])];
   return [...b, m.n || (m.k === 'owners' && m.sub === 'find' ? NAVT.so : m.ct ? 'Collibra elements' : NAVT[m.k]) || '']; };
 const navTo = i => { let m = S.modal, u; while ((u = navUpM(m)) && navPath(u).length > i) m = u;
@@ -3790,12 +3808,17 @@ const A = {
   qaMo(w) { const q = ckS().qa; q.w = w; q.e.w = ''; S.modal.mo = 0; render(); document.getElementById('f-qaw').focus({ preventScroll: true }); },
   qaSend() { const C = ckS(), q = C.qa; if (!q.a) return; q.e = { w: q.a === 'y' && !q.w ? 'Choose a month.' : '', n: q.a === 'n' && !q.n.trim() ? 'Say why in a few words.' : '' }; if (q.e.w || q.e.n) { render(); document.getElementById(q.e.w ? 'f-qaw' : 'f-qan').focus(); return; }
     const o = C.qn && C.qn.w; sndGo('qaSend', () => { q.ok = 1; q.sv = qaSv(q); qcS().log = qcS().log.filter(g => g !== q.g); C.qn = { to: q.to, ds: q.g.ds, d: q.d, t: q.g.t, w: q.a === 'y' ? q.w : '', mv: q.a === 'y' && o ? o !== q.w || C.qn.mv : 0, r: (q.a === 'y' ? q.c : q.n).trim() }; toast('Answer sent to Claire Martin.'); }, null); },
+  quOpen() { S.toast = null; S.modal = { k: 'qu' }; render(); dnFit(); const t = document.getElementById('f-qum'), i = t.value.lastIndexOf('\n\nClaire Martin'); refocus('f-qum', i < 0 ? t.value.length : i); },
+  quSee() { const q = ckS().qu; S.modal = { k: 'snt', x: [qcN(q.ds), 0, 'Quality measurement', q.to, q.d, q.t, ''], seen: true, from: S.modal }; render(); niTop(); },
+  quSend() { const q = ckS().qu; if (!q.m.trim()) return; sndGo('quSend', () => { q.ok = 1; qcS().log.unshift({ to: q.to, ds: q.ds, t: q.m.trim(), d: 0 }); tfSay('Reminder sent. Follow it in', 'Sent by you', 'ckWaits'); }, null); },
+  quNo() { ckS().qu.ok = 1; A.qClose(); },
+  quKeep() { const C = ckS(), q = C.qu; q.ok = 1; C.qn = q; A.qnKeep(); },
   qnOpen() { S.toast = null; S.modal = { k: 'qn' }; render(); },
   qnSee() { const q = ckS().qn; S.modal = { k: 'snt', x: [qcN(q.ds), 0, 'Quality measurement', q.to, q.d, q.t, ''], seen: true, from: S.modal }; render(); niTop(); },
   qnNo() { ckS().qn.ok = 1; A.qClose(); },
   qnKeep() { const q = ckS().qn, t = qnT(q), k = q.ds.length > 1 ? `“${q.ds[0]}” and ${q.ds.length - 1} other dataset${q.ds.length > 2 ? 's' : ''}` : ''; q.ok = 1;
-    niS().B.unshift({ t, fr: `Asked ${q.to}, not possible now`, c: k, d: 'today', ks: [], tp: 1, o: { i: ++rmS().n, k, t, p: q.to, note: 'From your backlog' } }); A.qClose(); setTimeout(() => toast('Kept in your backlog.'), calm() ? 0 : 320); },
-  qcOpen() { S.toast = null; qcS().last = ''; S.modal = { k: 'qc', p: null }; render(); },
+    niS().B.unshift({ t, fr: q.na ? `Asked ${q.to}, no answer` : `Asked ${q.to}, not possible now`, c: k, d: 'today', ks: [], tp: 1, o: { i: ++rmS().n, k, t, p: q.to, note: 'From your backlog' } }); A.qClose(); setTimeout(() => toast('Kept in your backlog.'), calm() ? 0 : 320); },
+  qcOpen() { S.toast = null; qcS().last = ''; const l = qcLeft(); if (l.length === 1) { S.modal = { k: 'qc', p: null, solo: true }; A.qcGo(l[0].own); return; } S.modal = { k: 'qc', p: null }; render(); },
   qcTog(n) { const C = qcS(), p = qcAll().find(a => a.n === n).own; qcUp(p, () => { C.off[n] = !C.off[n]; }); C.last = ''; render(); app.querySelector(`[data-a=qcTog][data-v="${CSS.escape(n)}"]`)?.focus({ preventScroll: true }); },
   qcGo(p) { if (!qcSel(p).length) return; qcS().last = ''; S.modal.p = p; render(); niTop(); const t = document.getElementById('f-qcm'), i = t.value.indexOf('\n\n\n\n'), c = i < 0 ? t.value.length : i + 2; t.focus({ preventScroll: true }); t.setSelectionRange(c, c); },
   qcSend() { const m = S.modal, C = qcS(), p = m.p, l = qcSel(p), t = qcCl(C.m[p] != null ? C.m[p] : qcTx(p)); if (!t) return;
@@ -4150,7 +4173,7 @@ function glide(d) { const id = ++glideId, y0 = window.scrollY, t0 = performance.
 function focusAc(k) { const el = document.getElementById('ac-' + k); if (el) { el.focus({ preventScroll: true }); const n = el.value.length; el.setSelectionRange(n, n); } }
 
 document.body.addEventListener('mousedown', e => { if (e.target.closest('.pop') || (e.target.closest('.ddx.dx-open') && e.target.closest('button,[data-a]'))) e.preventDefault(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal && S.modal.pop) { A.soPop(); return; } if (e.key === 'Escape' && S.modal && ['quality', 'owners', 'assets', 'wait', 'pick', 'ds', 'req', 'ni', 'so', 'rl', 'da', 'qc', 'qn', 'qa', 'rv', 'sofi', 'dpf', 'rma', 'el'].includes(S.modal.k)) A.qClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal && S.modal.pop) { A.soPop(); return; } if (e.key === 'Escape' && S.modal && ['quality', 'owners', 'assets', 'wait', 'pick', 'ds', 'req', 'ni', 'so', 'rl', 'da', 'qc', 'qn', 'qu', 'qa', 'rv', 'sofi', 'dpf', 'rma', 'el'].includes(S.modal.k)) A.qClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.d1 && S.d1.pop) { S.d1.pop = false; S.d1.dq = ''; render(); } });
 document.addEventListener('mousedown', e => { const b = S.d2; if (!b || !b.search || !b.search.trim()) return;
   const inS = e.target.closest && (e.target.closest('#sdrop') || e.target.id === 'f-search');
